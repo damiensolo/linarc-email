@@ -1,6 +1,6 @@
 # Email: design clarifications for developers
 
-Answers to the design team's review questions on the Email prototype. One section per question: the answer, the rule to build, and where to see it. Answered: 4 of 11.
+Answers to the design team's review questions on the Email prototype. One section per question: the answer, the rule to build, and where to see it. Answered: 6 of 11.
 
 | # | Question | Answer | Decision |
 |---|---|---|---|
@@ -8,6 +8,8 @@ Answers to the design team's review questions on the Email prototype. One sectio
 | 2 | What does the thread's Delivery tab show? | The last message we sent, one row per recipient, then the event history. | D-83 |
 | 3 | What is the bounce notice, and the Phase 1 resend step? | A notice under the failed message with one action. Phase 1 resends to a corrected address; Phase 2 also updates the contact. | D-84 |
 | 4 | On a closed RFI or Submittal, is Compose hidden or disabled? | Disabled, with a tooltip. One line replaces the reply box. A Resolved thread is not closed and keeps its reply box. | D-85 |
+| 5 | Which layout is final for the files under a message? | A tile each with the name and size below, for sent and received messages. | D-86 |
+| 6 | What happens after *Take a photo*, and which icon? | The device's own camera opens; the photo comes back as a chip, then a tile once sent. Camera icon. | D-87 |
 
 Code paths are under `src/modules/correspondence/` unless they start with `src/`. Frame numbers are on the [Email page](https://www.figma.com/design/9ANM41f3QwNjt27Sl08i8O/Documentation?node-id=4084-9896) of the Documentation file. The demo clock is Friday 16 October 2026.
 
@@ -144,3 +146,59 @@ The tab has no actions. *Update contact and resend* stays on the failed message;
 - Checks: `node scripts/interact-correspondence-thread.mjs` (the line and the disabled Compose), `node scripts/interact-correspondence-rfi-list.mjs` (the Closed view).
 
 **Not built:** reopening a closed record. When it reopens, the reply box comes back by the same rule.
+
+---
+
+## 5. Files on a message
+
+**Asked:** three layouts were drawn for the files under a message: name and size as link rows (frame 02), grey tiles with no size (frame 05), and a tile with the name and size below (frame 22). Which is final, for sent and received messages?
+
+**Answer:** frame 22's tile, everywhere. Frames 02 and 05 are redrawn to match.
+
+**Rule**
+
+- One tile per file, in a row that wraps, 12px apart. Sent and received messages look the same.
+- The tile is the library's AttachmentThumbnail (Figma "Image Links Thumbnail"), 88px square:
+  - Type=Image when the file has a displayable preview (an image, or a video's poster frame).
+  - Type=File otherwise: the file glyph and the extension.
+- Under the tile, 88px wide, 12px text:
+  - The name on one line, truncated, with the full name in its tooltip.
+  - The size, "1.8 MB".
+  - "By secure link" when the file went by link, and "Taken 16 Oct, 08:12" for a camera photo. Each goes on its own line, only when it applies.
+- Click the tile to open the file in the viewer, which steps through that message's files. Hover or focus shows *Download* and *Open*.
+- The same tile appears in the reading pane, an RFI's question and Q&A files, and the secure link page.
+- Before sending, files are removable chips in the composer ("name · size", details in a tooltip). Once sent, they become tiles.
+
+**See it**
+
+- THR-1042: `?p=correspondence-thread#THR-1042`. Alex's message has a PNG with a preview and an MP4 by secure link. Dave's reply has a PDF, which shows the glyph.
+- Code: `src/candidates/ThreadStream/ThreadStream.vue` (the message files), `components/FileTiles.vue` (the same tile in other places), `components/AttachmentChips.vue` (before sending), `view.js` (`fileView`, `thumbnailUrl`).
+- Figma: [02, the thread](https://www.figma.com/design/9ANM41f3QwNjt27Sl08i8O/Documentation?node-id=4093-741), [05, the reading pane](https://www.figma.com/design/9ANM41f3QwNjt27Sl08i8O/Documentation?node-id=4283-8170), [22, a received file beside the composer's PDF chip](https://www.figma.com/design/9ANM41f3QwNjt27Sl08i8O/Documentation?node-id=4238-4463). Their labels carry the rule.
+
+**Not built:** real previews for PDFs. The prototype uses the glyph unless a sample file has a thumbnail.
+
+---
+
+## 6. Take a photo
+
+**Asked:** draw what happens after *Take a photo*, and replace the placeholder icon. The button was also missing from the tool rows in frames 15 and 22.
+
+**Rule**
+
+- *Take a photo* is the second tool in every tool row, after *Attach file*: the thread composer, an internal note, the Compose panel, and a record's Email tab. Icon: Camera (Figma `camera 1-24px`). Tooltip: "Take a photo".
+- Tapping it opens the device's camera. This is a system screen, so we don't draw it.
+  - On a phone or tablet, the camera app opens.
+  - On a desktop, it opens the file picker, showing images only.
+  - Cancel returns to the draft with nothing added.
+- The photo comes back as a removable chip: "IMG_5120_Site_Photo.jpg · 3.2 MB". Its tooltip reads "3.2 MB · taken 16 Oct, 08:12". The capture time is the file's own timestamp.
+- Once sent, the photo is a tile like any file (rule 5), with "Taken 16 Oct, 08:12" under the size.
+- Build: an `<input type="file" accept="image/*" capture="environment">` behind the button. There is no in-app camera.
+
+**See it**
+
+- Any composer, for example `?p=correspondence-thread#THR-1042`. On a desktop it opens the file picker; use a phone for the camera.
+- Code: `components/MessageTools.vue` (`tools`, the `data-photo-input` input), `data/actions.js` (`newAttachment` keeps `takenAt`), `components/AttachmentChips.vue` (the tooltip), `src/candidates/ThreadStream/ThreadStream.vue` (the "Taken" line).
+- Figma: [39, the four steps](https://www.figma.com/design/9ANM41f3QwNjt27Sl08i8O/Documentation?node-id=5904-12666). The camera icon is in every tool row, including [15](https://www.figma.com/design/9ANM41f3QwNjt27Sl08i8O/Documentation?node-id=4238-3853), [17](https://www.figma.com/design/9ANM41f3QwNjt27Sl08i8O/Documentation?node-id=4238-5973) and [22](https://www.figma.com/design/9ANM41f3QwNjt27Sl08i8O/Documentation?node-id=4238-4463).
+- Checks: `node scripts/interact-correspondence-field.mjs`, with the dev server running.
+
+**Not built:** the photo's location, and a camera inside the app (for example, several shots in a row). The system camera gives one photo per tap.

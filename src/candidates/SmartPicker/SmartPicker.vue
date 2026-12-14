@@ -115,6 +115,9 @@ export default {
     items: { type: Array, default: () => [] },
     /** `[{ id, label }]` in the order of the kind checkboxes; empty hides them. All kinds start on. */
     kinds: { type: Array, default: () => [] },
+    /** Empty state when there are no items at all, and the hint after a search that matches nothing (D-88). */
+    noItemsText: { type: String, default: '' },
+    searchHint: { type: String, default: 'Try a code or a word from the title.' },
     multiple: { type: Boolean, default: false },
     placeholder: { type: String, default: 'Search' },
     /** What the items are, for the accessible names and the empty state: "records", "files". */
@@ -201,11 +204,11 @@ export default {
     },
     emptyLine() {
       const q = this.query.trim();
-      if (!this.items.length) return `No ${this.noun} to choose from.`;
+      if (!this.items.length) return this.noItemsText || `No ${this.noun} to choose from.`;
       const shown = this.kinds.filter((k) => !this.hiddenKinds.includes(k.id));
       const what = this.hiddenKinds.length && shown.length ? shown.map((k) => k.label.toLowerCase()).join(' or ') : this.noun;
       if (!shown.length && this.kinds.length) return `Every type is hidden. Tick a type to see ${this.noun}.`;
-      if (q) return `No ${what} match “${q}”. Try a code or a word from the title.`;
+      if (q) return `No ${what} match “${q}”. ${this.searchHint}`;
       return `No ${what} here.`;
     },
   },

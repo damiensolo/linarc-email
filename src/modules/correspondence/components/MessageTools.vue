@@ -39,12 +39,14 @@
     <AttachLinkModal :visible="linkOpen" @attach="addLink" @close="linkOpen = false" />
     <AttachPickerModal
       :visible="picker === 'cloud'"
-      title="Choose from cloud drive"
-      description="Files in Linarc Drive and the project's connected drives. A pick is sent as a copy."
+      :title="driveLabel"
+      :description="linarcOnly ? 'Files in this project\'s Linarc Drive. A pick is sent as a copy.' : 'Files in Linarc Drive and the project\'s connected drives. A pick is sent as a copy.'"
       :items="cloudItems"
-      :kinds="cloudKinds"
+      :kinds="linarcOnly ? [] : cloudKinds"
       noun="files"
       placeholder="Search by file name or folder"
+      :no-items-text="linarcOnly ? 'No files in Linarc Drive yet. Files added to the project\'s Drive show here.' : ''"
+      search-hint="Try a word from the file name or folder."
       @pick="addPicks"
       @close="picker = ''"
     />
@@ -106,6 +108,8 @@ export default {
     /** Records the host already knows about (the thread's, the pinned one): first in *Attach a record* (D-61) */
     suggestedRecordIds: { type: Array, default: () => [] },
   },
+  // D-88: a Phase 1 screen provides `emailPhase1` (correspondence-thread-phase1)
+  inject: { emailPhase1: { default: false } },
   data() {
     return { linkOpen: false, picker: '', discardOpen: false };
   },
@@ -120,12 +124,19 @@ export default {
         // D-80: on a phone the camera opens; the photo keeps its capture time
         { id: 'photo', label: 'Take a photo', icon: Camera, run: () => this.$refs.photo.click() },
         { id: 'link', label: 'Attach link', icon: LinkIcon, run: () => { this.linkOpen = true; } },
-        { id: 'cloud', label: 'Choose from cloud drive', icon: Cloud, run: () => { this.picker = 'cloud'; } },
+        { id: 'cloud', label: this.driveLabel, icon: Cloud, run: () => { this.picker = 'cloud'; } },
         { id: 'record', label: 'Attach a record', icon: FileBox, run: () => { this.picker = 'record'; } },
       ];
     },
+    /** D-88: Phase 1 has Linarc Drive only: its own title and tooltip, no drive checkboxes, one flat list */
+    linarcOnly() {
+      return !!this.emailPhase1;
+    },
+    driveLabel() {
+      return this.linarcOnly ? 'Choose from Linarc Drive' : 'Choose from cloud drive';
+    },
     cloudItems() {
-      return pickerCloudFiles(MAIL_SIZE_LIMIT_MB);
+      return pickerCloudFiles(MAIL_SIZE_LIMIT_MB, { linarcOnly: this.linarcOnly });
     },
     cloudKinds() {
       return CLOUD_KINDS;

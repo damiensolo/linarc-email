@@ -16,7 +16,7 @@
     @closeModal="$emit('close')"
   >
     <template #modal-body>
-      <SmartPicker v-if="visible" v-model="picked" :items="items" :kinds="kinds" :noun="noun" :placeholder="placeholder" multiple :visible-rows="5" />
+      <SmartPicker v-if="visible" v-model="picked" :items="items" :kinds="kinds" :noun="noun" :placeholder="placeholder" :no-items-text="noItemsText" :search-hint="searchHint" multiple :visible-rows="5" />
     </template>
   </ModalV2>
 </template>
@@ -38,6 +38,8 @@ export default {
     kinds: { type: Array, default: () => [] },
     noun: { type: String, default: 'items' },
     placeholder: { type: String, default: 'Search' },
+    noItemsText: { type: String, default: '' },
+    searchHint: { type: String, default: undefined },
     primaryLabel: { type: String, default: 'Attach' },
   },
   data() {

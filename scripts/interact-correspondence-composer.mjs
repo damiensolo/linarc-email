@@ -260,6 +260,19 @@ try {
   await typeText('Dark check');
   await page.evaluate(() => { const b = [...document.querySelectorAll('button[aria-label="Attach file"]')].find((x) => x.offsetParent); b.scrollIntoView({ block: 'center' }); });
   await page.screenshot({ path: `${out}/composer-1440-dark.png`, fullPage: true });
+
+  // --- D-88: Phase 1 has Linarc Drive only (the correspondence-thread-phase1 slug)
+  await page.goto(`http://localhost:${port}/?p=correspondence-thread-phase1&theme=light#THR-1042`, { waitUntil: 'networkidle0' });
+  await sleep(500);
+  check((await labelled()).includes('Choose from Linarc Drive') && !(await labelled()).includes('Choose from cloud drive'), 'Phase 1: the drive tool is Choose from Linarc Drive');
+  await click('Choose from Linarc Drive');
+  await sleep(300);
+  const p1 = await page.evaluate(() => ({ groups: document.querySelectorAll('[role="dialog"] [role="group"] label').length, text: (document.querySelector('[role="dialog"]') || {}).innerText || '' }));
+  check(p1.groups === 0 && p1.text.includes("Files in this project's Linarc Drive") && p1.text.includes('A-302 Rev 3') && !p1.text.includes('Google Drive') && !p1.text.includes('Site logistics'), 'Phase 1 picker: Linarc Drive files only, no drive checkboxes');
+  await page.keyboard.type('zzz');
+  await sleep(300);
+  check(await has('No files match “zzz”. Try a word from the file name or folder.'), 'Phase 1 picker: no-match line names files');
+  await page.screenshot({ path: `${out}/composer-phase1-drive.png` });
 } catch (e) {
   failed = true;
   console.log(`FAIL ${e.message}`);

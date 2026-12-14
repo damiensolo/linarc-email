@@ -281,6 +281,10 @@ export default {
     events: eventsSandbox,
   },
   components: { AppShell, Button, Chip, StatusChip, HeaderToolIcon, SelectV2, TabNavigation, LoadRegion, Skeleton, AiSummary, ThreadStream, FileViewer, InlineNotice, Composer, PromotePanel, FixContactModal, ReminderModal, FollowUpModal, LinkRecordModal, LinkedItems, DeliveryList },
+  // D-88: the Phase 1 variant's composer picks from Linarc Drive only (MessageTools injects it)
+  provide() {
+    return { emailPhase1: this.resendOnly };
+  },
   mixins: [fileViewing],
   data() {
     const asked = currentRoute().id;
