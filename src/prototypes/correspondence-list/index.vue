@@ -119,7 +119,7 @@ import {
   markRead, markUnread, deleteThreads, restoreThreads, resolveThread,
 } from '~/modules/correspondence/data';
 import { eventsSandbox } from '~/modules/notifications/data';
-import { VIEWS, VIEW_FIELD, READ_FIELD, isFolderView, emailRows, draftRows, emailColumns, emailQuickFilters } from '~/modules/correspondence/emailColumns';
+import { VIEWS, VIEW_FIELD, READ_FIELD, isFolderView, emailRows, draftRows, emailColumns, emailQuickFilters, emailQuickFiltersPhase1 } from '~/modules/correspondence/emailColumns';
 import ComposePanel from '~/modules/correspondence/components/ComposePanel.vue';
 import LinkRecordModal from '~/modules/correspondence/components/LinkRecordModal.vue';
 import ReadingView from '~/modules/correspondence/components/ReadingView.vue';
@@ -180,6 +180,8 @@ export default {
       role: currentRole(),
       view: folder === 'inbox' ? 'all' : folder,
       viewOptions: VIEWS.map((v) => ({ label: v.label, value: v.id })),
+      // D-90: the Phase 1 variant sets `phase1` (no Letter column, no Notices filter)
+      phase1: false,
       quickFilters: emailQuickFilters,
       // The three row sets (D-67): the inbox, the deleted threads, the drafts; `rows` is the folder's.
       sets: { inbox: [], deleted: [], drafts: [] },
@@ -247,7 +249,7 @@ export default {
       return EMPTY[this.folder];
     },
     columns() {
-      return emailColumns((row) => this.onAction(row), this.role);
+      return emailColumns((row) => this.onAction(row), this.role, { phase1: this.phase1 });
     },
     /**
      * The table's selection toolbar (D-67): only what email can do. Cut, copy, paste, Deselect and Select all are off;

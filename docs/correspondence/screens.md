@@ -24,7 +24,7 @@ Deferred (`spec.md` §12): `correspondence-thread-modal`. The RFI log's *Create 
 - Rails not in the MVP: Drawings › Revisions, RFIs › Drafts, Configure.
 
 ### Email screen columns (dimension in `status-model.md`)
-Subject · Letter (the correspondence number and type, D-78) · Linked record (code and revision; *Link to record* action when empty; a promoted record is one of them, so there is no Promoted column) · Files (every file on the thread, searchable, D-79) · From / company · Owner (D-72) · Status (`triage`) · Response due (`sla`: the date we gave them while we wait on it, a chip when it is due today or overdue, *—* when no reply is awaited, D-82) · Follow up (D-72, date) · Delivery (`delivery`, weakest recipient) · Last activity · Cost impact (`canSeeCost` roles) · Actions (frozen right: *Open*, *Link to record*, *Edit* on a draft, *Restore* in Deleted).
+Subject · Letter (the correspondence number and type, D-78; Phase 2 only, D-90: `correspondence-list-phase1` has no Letter column and no Notices filter) · Linked record (code and revision; *Link to record* action when empty; a promoted record is one of them, so there is no Promoted column) · Files (every file on the thread, searchable, D-79) · From / company · Owner (D-72) · Status (`triage`) · Response due (`sla`: the date we gave them while we wait on it, a chip when it is due today or overdue, *—* when no reply is awaited, D-82) · Follow up (D-72, date) · Delivery (`delivery`, weakest recipient) · Last activity · Cost impact (`canSeeCost` roles) · Actions (frozen right: *Open*, *Link to record*, *Edit* on a draft, *Restore* in Deleted).
 
 ## 2. Component map (skill §2)
 

@@ -57,7 +57,7 @@ export const ACTIVITY_OPTIONS = [
   { value: '90d', label: 'Last 90 days', days: 90 },
 ];
 
-/** Quick filters at the top of the Filter panel: the views, Unread, Has attachments, Confidential (spec §9). */
+/** Quick filters at the top of the Filter panel: the views, Unread, Notices (Phase 2), Has attachments, Confidential (spec §9). */
 export const emailQuickFilters = [
   ...viewOptions.map((o) => ({ label: o.label, field: VIEW_FIELD, operator: 'is', value: o.value })),
   { label: 'Unread', field: READ_FIELD, operator: 'is', value: 'Unread' },
@@ -65,6 +65,8 @@ export const emailQuickFilters = [
   { label: 'Has attachments', field: 'attachmentsText', operator: 'is', value: 'Yes' },
   { label: 'Confidential', field: 'visibilityLabel', operator: 'is', value: VISIBILITY.restricted.label },
 ];
+/** D-90: Phase 1 has no letters (D-78 is Phase 2), so no Notices quick filter. */
+export const emailQuickFiltersPhase1 = emailQuickFilters.filter((q) => q.field !== TYPE_FIELD);
 
 const lastMessage = (t) => [...t.entries].reverse().find((e) => e.type === 'message');
 
@@ -208,8 +210,9 @@ export const actionLabel = (row) => (row.draft ? 'Edit' : row.deleted ? 'Restore
 /**
  * @param {(row) => void} onAction  row action handler (Open → thread; Link to record → the link dialog; Edit → the draft; Restore)
  * @param {{ canSeeCost: boolean }} role  cost column only for roles that may see cost (D-41)
+ * @param {{ phase1?: boolean }} opts  D-90: Phase 1 drops the Letter column and its hidden Letter type filter (D-78 is Phase 2)
  */
-export function emailColumns(onAction, { canSeeCost }) {
+export function emailColumns(onAction, { canSeeCost }, { phase1 = false } = {}) {
   const triageOptions = [...Object.values(TRIAGE).map((s) => ({ label: s.label, value: s.label })), { label: 'Draft', value: 'Draft' }];
   const deliveryOptions = Object.values(DELIVERY).map((s) => ({ label: s.label, value: s.label }));
   const companyOptions = [...new Set(getPeople().map((p) => p.company))].sort().map((c) => ({ label: c, value: c }));
@@ -220,7 +223,7 @@ export function emailColumns(onAction, { canSeeCost }) {
   return [
     { field: 'subject', label: 'SUBJECT', type: 'ShortText', width: 300, readonly: true, frozen: true, cell: emph('subject') },
     // D-78: the project's correspondence number and letter type, for the threads the GC started
-    { field: 'letterText', label: 'LETTER', type: 'ShortText', width: 150, readonly: true },
+    ...(phase1 ? [] : [{ field: 'letterText', label: 'LETTER', type: 'ShortText', width: 150, readonly: true }]),
     // A promoted record is one of the linked records, so there is no separate Promoted column.
     { field: 'linkedText', label: 'LINKED RECORD', type: 'ShortText', width: 160, readonly: true },
     // D-79: the files on the thread, so the search box finds a thread by a file name
@@ -268,7 +271,7 @@ export function emailColumns(onAction, { canSeeCost }) {
     { field: READ_FIELD, label: 'Read', type: 'ShortText', invisible: true, readonly: true, customProps: { treatAsSelectFilter: true, options: [{ label: 'Unread', value: 'Unread' }, { label: 'Read', value: 'Read' }] } },
     { field: 'attachmentsText', label: 'Has attachments', type: 'ShortText', invisible: true, readonly: true, customProps: { treatAsSelectFilter: true, options: [{ label: 'Yes', value: 'Yes' }, { label: 'No', value: 'No' }] } },
     { field: 'visibilityLabel', label: 'Visibility', type: 'ShortText', invisible: true, readonly: true, customProps: { treatAsSelectFilter: true, options: Object.values(VISIBILITY).map((s) => ({ label: s.label, value: s.label })) } },
-    { field: TYPE_FIELD, label: 'Letter type', type: 'ShortText', invisible: true, readonly: true, customProps: { treatAsSelectFilter: true, options: [...Object.values(CORRESPONDENCE_TYPE).map((s) => ({ label: s.label, value: s.label })), { label: '—', value: '—' }] } },
+    ...(phase1 ? [] : [{ field: TYPE_FIELD, label: 'Letter type', type: 'ShortText', invisible: true, readonly: true, customProps: { treatAsSelectFilter: true, options: [...Object.values(CORRESPONDENCE_TYPE).map((s) => ({ label: s.label, value: s.label })), { label: '—', value: '—' }] } }]),
     // The Reading view's pane (D-65): object type, record, company and last activity, each one ordinary condition.
     { field: KIND_FIELD, label: 'Object type', type: 'MultiSelect', invisible: true, readonly: true, customProps: { options: KIND_OPTIONS } },
     { field: RECORD_FIELD, label: 'Record', type: 'MultiSelect', invisible: true, readonly: true, customProps: { options: recordOptions } },

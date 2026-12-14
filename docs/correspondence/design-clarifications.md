@@ -1,6 +1,6 @@
 # Email: design clarifications for developers
 
-Answers to the design team's review questions on the Email prototype. One section per question: the answer, the rule to build, and where to see it. Answered: 8 of 11.
+Answers to the design team's review questions on the Email prototype. One section per question: the answer, the rule to build, and where to see it. Answered: 9 of 11.
 
 | # | Question | Answer | Decision |
 |---|---|---|---|
@@ -12,6 +12,7 @@ Answers to the design team's review questions on the Email prototype. One sectio
 | 6 | What happens after *Take a photo*, and which icon? | The device's own camera opens; the photo comes back as a chip, then a tile once sent. Camera icon. | D-87 |
 | 7 | What is the Phase 1 picker with Linarc Drive only? | *Choose from Linarc Drive*: one list of the drive's files, no drive checkboxes or groups, its own empty state. | D-88 |
 | 9 | What replaces *Mark resolved* once a thread is resolved, and which buttons stay? | *Reopen* takes its place. Owner, Follow up and the rest stay; Send reminder goes. The reply box stays. | D-89 |
+| 10 | What are the List table's final columns? | Subject, Linked record, Files, From, Owner, Status, Response due, Follow up, Delivery, Last activity, Cost impact, then the row action. Letter is Phase 2. | D-90 |
 
 Code paths are under `src/modules/correspondence/` unless they start with `src/`. Frame numbers are on the [Email page](https://www.figma.com/design/9ANM41f3QwNjt27Sl08i8O/Documentation?node-id=4084-9896) of the Documentation file. The demo clock is Friday 16 October 2026.
 
@@ -261,3 +262,41 @@ The tab has no actions. *Update contact and resend* stays on the failed message;
 - Figma: [42, thread page](https://www.figma.com/design/9ANM41f3QwNjt27Sl08i8O/Documentation?node-id=5913-12912), [43, reading pane](https://www.figma.com/design/9ANM41f3QwNjt27Sl08i8O/Documentation?node-id=5913-13285), [23](https://www.figma.com/design/9ANM41f3QwNjt27Sl08i8O/Documentation?node-id=4366-9159), [24](https://www.figma.com/design/9ANM41f3QwNjt27Sl08i8O/Documentation?node-id=4367-9422).
 
 **Not built:** an undo on the acknowledgement. *Reopen* is the way back.
+
+---
+
+## 10. List table columns
+
+**Asked:** update frame 01's table to the final columns. It used layers from another screen; Owner sat outside the frame, Delivery was missing, and the Letter column (Phase 2) was shown.
+
+**Columns, in order** (from `emailColumns.js`; widths in px)
+
+| # | Column | Width | Shows |
+|---|---|---|---|
+| | Select | 40 | checkbox and row number |
+| 1 | Subject | 300 | frozen left; bold while unread |
+| 2 | Linked record | 160 | codes and revisions, or "—" |
+| 3 | Files | 200 | every file name on the thread (searchable) |
+| 4 | From | 230 | "Name · Company"; bold while unread |
+| 5 | Owner | 150 | a name, or "Unassigned" |
+| 6 | Status | 140 | the triage chip |
+| 7 | Response due | 160 | a chip only for Overdue or Due today; otherwise the date as muted text, "—" when none |
+| 8 | Follow up | 120 | the team's date, or "—" |
+| 9 | Delivery | 140 | the weakest delivery state, a word |
+| 10 | Last activity | 130 | "16 Oct, 10:22" |
+| 11 | Cost impact | 110 | cost roles only (D-41) |
+| | Action | 130 | frozen right: Open · Link to record · Edit · Restore |
+
+**Rule**
+
+- **Phase 1** has no Letter column, no *Notices* quick filter and no Letter type filter field.
+- **Phase 2** adds *Letter* (150, "C-0040 · General") after Subject, with the *Notices* quick filter (D-78).
+- At 1440px the table scrolls sideways: Subject and the action stay put. Hidden columns (views, read state, attachments, visibility, object type, record, company, last-activity bucket) are filters only.
+
+**See it**
+
+- Phase 1: `?p=correspondence-list-phase1#list`. Phase 2: `?p=correspondence-list#list`.
+- Code: `src/modules/correspondence/emailColumns.js` (`emailColumns(onAction, role, { phase1 })`, `emailQuickFiltersPhase1`), `src/prototypes/correspondence-list-phase1/index.vue`.
+- Figma: [01, the table at scroll 0](https://www.figma.com/design/9ANM41f3QwNjt27Sl08i8O/Documentation?node-id=4090-93), [01b, scrolled right](https://www.figma.com/design/9ANM41f3QwNjt27Sl08i8O/Documentation?node-id=5914-13534).
+
+**Fixed in Figma:** the column layers are renamed `Col/<header>` and put in code order at code widths. Letter and an empty leftover column are gone, Follow up is added, and Response due shows "—" as text, not a grey chip.
