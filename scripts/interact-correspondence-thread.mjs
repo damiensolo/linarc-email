@@ -53,11 +53,19 @@ try {
     return page.evaluate((match) => { const i = [...document.querySelectorAll('input')].find((i) => i.placeholder === match || i.getAttribute('aria-label') === match || i.value === match); i.focus(); i.click(); return true; }, match);
   };
 
+  // The Delivery tab's *Last message* block (D-83): the sent-by line, one row per recipient, the reminder count
+  const lastMessage = () => page.evaluate(() => { const el = [...document.querySelectorAll('section[aria-label="Last message"]')].find((e) => e.offsetParent); return el ? el.innerText.replace(/\s+/g, ' ') : ''; });
+
   // --- THR-1031: bounce → Update contact and resend
   await page.goto(`http://localhost:${port}/?p=correspondence-thread&theme=light#THR-1031`, { waitUntil: 'networkidle0' });
   await page.evaluate(() => document.fonts.ready);
   const b1 = await buttons();
   check(b1.includes('Update contact and resend'), `bounce action present (buttons: ${b1.join(' | ')})`);
+  await click('Delivery');
+  const lm31 = await lastMessage();
+  check(lm31.includes('Sent by Sarah Jenkins · 12 Oct, 11:00') && lm31.includes('Valerie Chen') && lm31.includes('Delivery failed 12 Oct, 11:00') && lm31.includes('vchen-old@riversidehealth.org: 550 5.1.1'), `Delivery › Last message: the failed recipient with the time and the reason (${lm31})`);
+  await page.screenshot({ path: `${out}/thread-delivery-failed.png` });
+  await click('Linked items');
   if (!b1.includes('Update contact and resend')) {
     console.log('    notice html:', await page.evaluate(() => { const n = document.querySelector('.inline-notice'); return n ? n.outerHTML.slice(0, 700) : 'no .inline-notice'; }));
   } else {
@@ -71,6 +79,8 @@ try {
     check(!(await buttons()).includes('Update contact and resend') && (await has('Resent')), 'bounce notice gone, resent message shown');
     await click('Delivery');
     check((await has('Contact updated')), 'Delivery tab shows the contact update');
+    const lm31b = await lastMessage();
+    check(lm31b.includes('Valerie Chen') && lm31b.includes('Delivered') && !lm31b.includes('Delivery failed'), `Last message is now the resend, Delivered (${lm31b})`);
     await page.screenshot({ path: `${out}/thread-after-resend.png` });
   }
 
@@ -79,6 +89,12 @@ try {
   await sleep(300);
   const b2 = await buttons();
   check(b2.includes('Promote to record'), `Promote action present (${b2.filter((b) => /Promote|Source|Send|Post/.test(b)).join(' | ')})`);
+  await click('Delivery');
+  const lm42 = await lastMessage();
+  check(lm42.includes('Sent by Alex Morgan · 15 Oct, 09:12') && lm42.includes('Dave Miller Apex Mechanical Systems Files downloaded 15 Oct, 11:06') && lm42.includes('Sarah Jenkins Vanguard Construction Group · Cc Delivered 15 Oct, 09:12') && !lm42.includes('Reminders sent'), `Delivery › Last message: sent by, one row per recipient, no reminder line yet (${lm42})`);
+  check(await has('History') && await has('Reply received'), 'Delivery › History keeps the event rows');
+  await page.screenshot({ path: `${out}/thread-delivery.png` });
+  await click('Linked items');
   await click('Source');
   check(await page.evaluate(() => !!document.querySelector('.ts-highlight')), 'Source trace highlights an entry');
   await click('Promote to record');

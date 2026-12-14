@@ -30,9 +30,11 @@ try {
     ok(!it.responsibleId || c.getPerson(it.responsibleId), `${it.key} responsible ${it.responsibleId}`);
   }
   console.log('items', all.map((it) => `${it.key}:${it.severity}${it.open ? '' : '/resolved'}`).join('  '));
-  // Two obligations on one record (THR-1031: delivery + response), one Critical (RFI-142); Kenji's emailed answer on
-  // THR-1039 (the party in hand) is a filing item for Alex, not a reply (Add to Q&A, D-49 / Q-A8).
-  ok(byKey(all, 'thread:THR-1031:delivery:msg-1031-1') && byKey(all, 'thread:THR-1031:response:msg-1031-1'), 'THR-1031 should carry two obligations');
+  // D-82: a bounced message reached nobody, so THR-1031 carries the Delivery failed obligation alone until it is
+  // resent; the overdue response is THR-1025's (delivered, unanswered). One Critical (RFI-142); Kenji's emailed answer
+  // on THR-1039 (the party in hand) is a filing item for Alex, not a reply (Add to Q&A, D-49 / Q-A8).
+  ok(byKey(all, 'thread:THR-1031:delivery:msg-1031-1') && !byKey(all, 'thread:THR-1031:response:msg-1031-1'), 'THR-1031: the bounce is the one obligation until it is resent');
+  ok(byKey(all, 'thread:THR-1025:response:msg-1025-3'), 'THR-1025 should carry the awaited response');
   const filing = byKey(all, 'thread:THR-1039:response:msg-1039-3');
   ok(filing && filing.action.label === 'Add to Q&A' && filing.action.screen === 'rfi' && filing.action.id === 'RFI-142/email' && filing.title.startsWith("File Kenji Takahashi, AIA's answer"), `THR-1039: Kenji's answer should be a filing item (${filing && filing.title})`);
   const crit = all.filter((it) => it.severity === 'critical');
@@ -60,15 +62,17 @@ try {
   // The Critical: Alex waits on Kenji (Critical in Waiting); the PM sees it as oversight, not counted.
   ok(byKey(pe, 'rfi:RFI-142:respond:wf-142-2')?.workStatus === 'waiting', 'PE should be Waiting on RFI-142 (Critical)');
   ok(byKey(pm, 'rfi:RFI-142:respond:wf-142-2')?.routing === 'oversight', 'PM should see RFI-142 as oversight');
-  // Alex: reply to Dave on THR-1042 is his Needs action, due today.
+  // Alex: reply to Dave on THR-1042 is his Needs action. It carries no timing (D-82): Response due was Dave's date.
   const t42 = byKey(pe, 'thread:THR-1042:response:msg-1042-2');
-  ok(t42?.workStatus === 'needs_action' && t42.timing === 'due_today', 'PE Needs action on THR-1042, due today');
+  ok(t42?.workStatus === 'needs_action' && t42.timing === 'none', `PE Needs action on THR-1042 with no timing (${t42?.timing})`);
   ok(byKey(pm, 'thread:THR-1042:response:msg-1042-2')?.routing === 'watching', 'PM watches THR-1042 (cc)');
   // Sarah: unmatched triage, the bounce (needs action) and the overdue response from Valerie (waiting).
   ok(byKey(pm, 'thread:THR-1050:link')?.workStatus === 'needs_action', 'PM triages THR-1050');
   ok(byKey(pm, 'thread:THR-1031:delivery:msg-1031-1')?.workStatus === 'needs_action', 'PM needs action on the bounce');
-  const t31 = byKey(pm, 'thread:THR-1031:response:msg-1031-1');
-  ok(t31?.workStatus === 'waiting' && t31.timing === 'overdue', 'PM waiting on Valerie, overdue');
+  const t25 = byKey(pm, 'thread:THR-1025:response:msg-1025-3');
+  ok(t25?.workStatus === 'waiting' && t25.timing === 'overdue', 'PM waiting on Valerie (THR-1025), overdue');
+  // No viewer is both responsible and overdue on a thread's response: Overdue is said of the party we wait on.
+  ok(![...pm, ...pe].some((it) => it.eventType === 'thread_response' && it.workStatus === 'needs_action' && it.timing !== 'none'), 'a reply we owe carries a timing');
   // The PE never sees the Confidential thread; the guest sees only his own thread and no Updates or RFIs he isn't on.
   ok(!pe.some((it) => it.threadId === 'THR-1031'), 'PE sees the Confidential thread');
   ok(guest.every((it) => it.threadId === 'THR-1042' || it.recordId === 'RFI-143'), `guest sees ${guest.map((x) => x.key)}`);
@@ -112,7 +116,7 @@ try {
   a.simulateEvent('reminder');
   const after = a.countsFor(role('gc_pm'));
   ok(before.bell === after.bell && before.waiting === after.waiting, 'a reminder changed a count');
-  ok(a.getItem('thread:THR-1031:response:msg-1031-1').history.some((h) => h.event === 'ITEM_UPDATED'), 'reminder not on the card');
+  ok(a.getItem('thread:THR-1025:response:msg-1025-3').history.some((h) => h.event === 'ITEM_UPDATED'), 'reminder not on the card');
   ok(!a.archive(key142), 'an open Critical could be archived');
 
   // 5. Assign (RFI step → the RFI agrees), override (PM only), cover.

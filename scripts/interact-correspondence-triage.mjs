@@ -126,6 +126,8 @@ try {
   await click('Delivery');
   await sleep(300);
   check((await has('Reminder sent')) && (await has('Reminder 1 sent via the Linarc relay')), 'the Delivery tab lists Reminder sent with the count');
+  const lastMsg = await page.evaluate(() => { const el = [...document.querySelectorAll('section[aria-label="Last message"]')].find((e) => e.offsetParent); return el ? el.innerText.replace(/\s+/g, ' ') : ''; });
+  check(/Reminders sent: 1 · last 16 Oct, \d\d:\d\d/.test(lastMsg) && lastMsg.includes('Dave Miller') && lastMsg.includes('Delivered'), `Delivery › Last message carries the reminder count and its recipients (D-83) (${lastMsg})`);
   await page.screenshot({ path: `${out}/triage-thread.png` });
 
   // --- Email screen: Assigned to me, the Owner column, Follow up view, the pane's actions, bulk Mark resolved
@@ -141,7 +143,7 @@ try {
   check(rows.length === 3 && rows.every((r) => /SUB-088|PCO-019/.test(r)), `Assigned to me lists Sarah's three threads (${rows.length})`);
   await clickPane('Follow up');
   rows = await listRows();
-  check(rows.length === 1 && rows[0].includes('SUB-088') && rows[0].includes('Overdue'), 'Follow up lists THR-1031 with its one signal (Overdue wins)');
+  check(rows.length === 1 && rows[0].includes('SUB-088') && rows[0].includes('Delivery failed') && !rows[0].includes('Overdue'), 'Follow up lists THR-1031 with its one signal (Delivery failed: a bounced thread is never Overdue, D-82)');
   await clickPane('All');
   await clickRow('chiller pad anchor');
   await waitText('Thornton Structural Engineers');

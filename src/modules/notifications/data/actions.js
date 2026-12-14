@@ -196,9 +196,9 @@ function fireCriticalBounce() {
 }
 
 function fireReminder() {
-  const key = 'thread:THR-1031:response:msg-1031-1';
+  const key = 'thread:THR-1025:response:msg-1025-3'; // the seeded overdue response (D-82)
   appendNotificationHistory(key, { id: uid('ah'), at: now(), event: 'ITEM_UPDATED', actorId: null, actorName: 'Daily digest', detail: 'Overdue reminder sent to Sarah Jenkins; the same obligation, no new card' });
-  return { key, message: 'Reminder recorded on THR-1031’s response item; the count is unchanged.', action: { screen: 'thread', id: 'THR-1031' } };
+  return { key, message: 'Reminder recorded on THR-1025’s response item; the count is unchanged.', action: { screen: 'thread', id: 'THR-1025' } };
 }
 
 function fireReassign() {

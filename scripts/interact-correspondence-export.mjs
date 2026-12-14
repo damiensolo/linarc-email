@@ -58,7 +58,7 @@ try {
   const lines = file.split(/\r?\n/).filter(Boolean);
   check(lines[0] === 'Number,Type,Thread,Subject,Linked records,From,Owner,Status,Response due,Delivery,Last activity,Follow up,Files' && lines.length === 2, `the export holds the one filtered row with the log's columns (${lines.length - 1} rows)`);
   const row1042 = lines.find((l) => l.includes('THR-1042')) || '';
-  check(row1042.startsWith('C-0040,General,THR-1042,[RMC-04] A-302 Rev 3 — Grid B-4 HVAC duct and acoustic cove clash,A-302 · Rev 3,Dave Miller · Apex Mechanical Systems,Alex Morgan,Needs action,16 Oct,Delivered'), `the row carries its number, type, subject, record, from, owner, status, due and delivery (${row1042.slice(0, 160)})`);
+  check(row1042.startsWith('C-0040,General,THR-1042,[RMC-04] A-302 Rev 3 — Grid B-4 HVAC duct and acoustic cove clash,A-302 · Rev 3,Dave Miller · Apex Mechanical Systems,Alex Morgan,Needs action,,Delivered'), `the row carries its number, type, subject, record, from, owner, status and delivery; Response due is empty because Dave answered and no reply date is running (D-82) (${row1042.slice(0, 160)})`);
 } catch (e) {
   failed = true;
   console.log(`FAIL ${e.message}`);

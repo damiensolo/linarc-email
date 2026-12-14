@@ -78,7 +78,7 @@ import Tooltip from '@/componentsV2/Tooltip/index.vue';
 import ViewsPane from '~/candidates/ViewsPane/ViewsPane.vue';
 import ThreadList from '~/candidates/ThreadList/ThreadList.vue';
 import SplitPane from '~/candidates/SplitPane/SplitPane.vue';
-import { TRIAGE, SLA, toneToChipStatus } from '~/modules/app/status';
+import { TRIAGE, SLA, DELIVERY, toneToChipStatus } from '~/modules/app/status';
 import { recordLabel, linkableRecords } from '~/modules/correspondence/data';
 import { VIEWS, VIEW_FIELD, KIND_FIELD, RECORD_FIELD, COMPANY_FIELD, ACTIVITY_FIELD, KIND_OPTIONS, ACTIVITY_OPTIONS, isFolderView } from '~/modules/correspondence/emailColumns';
 import ReadingPane from './ReadingPane.vue';
@@ -257,8 +257,13 @@ export default {
     syncFilter() {
       this.filterConfig = this.filterService.getFilterConfig();
     },
-    /** One signal per row (D-17): Overdue (red) wins, then Needs action, then a follow-up that is due (D-72); waiting, resolved and draft rows show nothing. */
+    /**
+     * One signal per row (D-17). Delivery failed (red) names why a bounced thread needs action; Overdue (red) is a
+     * Waiting thread whose reply date passed (D-82), so the two never meet; then Needs action, then a follow-up that
+     * is due (D-72). Waiting, resolved and draft rows show nothing.
+     */
     signalFor(r) {
+      if (r.deliveryKey === 'bounced' && r.triage === 'needs_action') return { label: DELIVERY.bounced.label, status: toneToChipStatus(DELIVERY.bounced.tone, { strong: true }) };
       if (r.sla === 'overdue') return { label: SLA.overdue.label, status: toneToChipStatus(SLA.overdue.tone, { strong: true }) };
       if (r.triage === 'needs_action') return { label: TRIAGE.needs_action.label, status: toneToChipStatus(TRIAGE.needs_action.tone) };
       if (r.followUp === 'due') return { label: 'Follow up', status: toneToChipStatus('info') };

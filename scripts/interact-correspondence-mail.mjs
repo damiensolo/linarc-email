@@ -140,7 +140,7 @@ try {
   await sleep(400);
   rows = await listRows();
   check(!rows.find((r) => r.text.includes('Dave Miller')).unread && !rows.find((r) => r.text.includes('Sarah Jenkins')).unread, 'Mark as read from the bar');
-  await tick('Valerie Chen');
+  await tick('Vibration isolator'); // THR-1025 (its last message is Sarah's follow-up since D-82, so the row no longer reads Valerie Chen)
   await page.click('.rv-listbar button[aria-label="Delete"]');
   await sleep(800);
   check((await listRows()).length === 11 && (await viewsPane()).includes('Deleted2'), 'Delete from the bar: the row leaves, Deleted counts 2');

@@ -157,6 +157,8 @@ export const THREADS = Object.freeze([
     followUpAt: relDate(1), // D-72: Sarah flagged it for tomorrow's call with Riverside
     remindAtDue: true,
     subject: '[RMC-04] SUB-088 — Card-reader door hardware voltage mismatch',
+    // Needs action because the one message bounced (ours to fix). Not Overdue (D-82): Valerie never received the ask,
+    // so the date below is not running; *Update contact and resend* restarts it.
     triage: 'needs_action',
     visibility: 'restricted', // Confidential (D-41)
     promotion: 'promoted_pco',
@@ -249,11 +251,21 @@ export const getDeletedThreads = () => allBase().map((t) => getThread(t.id)).fil
 /** The next thread id for a thread started in the demo. */
 export const nextThreadId = () => `THR-${1051 + session.newThreads.length}`;
 
-/** `sla` (status.js SLA) is computed from Response due against TODAY (spec §7), never stored. */
+/**
+ * The reply date that is running (D-82): Response due is the date we gave the other party on our last message, so it
+ * counts only while the thread waits on them. Their reply meets it, a bounce means the ask never arrived, and a
+ * resolved thread owes nobody: in each case no date is running and this returns null.
+ */
+export const responseDueOf = (thread) => (thread && thread.triage === 'waiting' && thread.responseDueAt ? thread.responseDueAt : null);
+
+/**
+ * `sla` (status.js SLA) is computed from the running Response due against TODAY (spec §7), never stored. Overdue
+ * means they missed the date we gave them; it is never said of a reply we owe (D-82).
+ */
 export function slaFor(thread) {
-  if (!thread.responseDueAt) return 'none';
-  if (thread.triage === 'resolved') return 'none';
-  const due = dayOf(thread.responseDueAt);
+  const running = responseDueOf(thread);
+  if (!running) return 'none';
+  const due = dayOf(running);
   const today = dayOf(TODAY);
   if (due < today) return 'overdue';
   if (due === today) return 'due_today';

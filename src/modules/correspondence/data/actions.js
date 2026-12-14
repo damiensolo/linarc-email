@@ -39,13 +39,40 @@ export const setRole = (id) => setSetting('role', id);
  */
 export function defaultResponseDue(kind = 'email') {
   const rule = CONTRACT_TURNAROUND[kind] || CONTRACT_TURNAROUND.email;
+  return workingDaysAhead(rule.days || RESPONSE_DUE_WORKING_DAYS);
+}
+
+/** The date `n` working days after today in the project calendar (weekends and holidays skipped). */
+function workingDaysAhead(n) {
   let days = 0;
   let added = 0;
-  while (added < (rule.days || RESPONSE_DUE_WORKING_DAYS)) {
+  while (added < n) {
     days += 1;
     if (isWorkingDay(new Date(relDate(days)))) added += 1;
   }
   return relDate(days);
+}
+
+/** Working days from one date to a later one (0 when the same day or earlier). */
+function workingDaysBetween(fromIso, toIso) {
+  const end = new Date(`${toIso.slice(0, 10)}T12:00:00`);
+  const d = new Date(`${fromIso.slice(0, 10)}T12:00:00`);
+  let n = 0;
+  while (d < end) {
+    d.setDate(d.getDate() + 1);
+    if (isWorkingDay(d)) n += 1;
+  }
+  return n;
+}
+
+/**
+ * Response due for a message we send on an existing thread (D-82): every message of ours starts a new wait, so the
+ * date restarts from today at the contract's turnaround for the thread's record; the date of an earlier ask is never
+ * carried over (a reply sent today can't be overdue today).
+ */
+function replyResponseDue(thread) {
+  const record = thread && thread.linkedRecordIds.length ? getRecord(thread.linkedRecordIds[0]) : null;
+  return defaultResponseDue(record ? record.type : 'email');
 }
 
 /** What Compose says under Response due (D-76): the rule and the calendar, in one line. */
@@ -129,7 +156,8 @@ function recordPdfAttachment(id, record) {
 
 /**
  * Send a message (compose or reply). `recipients` = [{ personId, kind: 'to' | 'cc' }]. Outbound mail from an internal
- * sender puts the thread in Waiting; an inbound one (guest role replying) puts it in Needs action.
+ * sender puts the thread in Waiting with a Response due of its own (given, or the default from today); an inbound one
+ * (guest role replying) puts it in Needs action, where no reply date runs (D-82).
  */
 export function sendMessage(threadId, { senderId, body, bodyHtml = '', links = [], recipients = [], attachments = [], attachmentIds = [], responseDueAt }) {
   const sender = getPerson(senderId);
@@ -148,7 +176,8 @@ export function sendMessage(threadId, { senderId, body, bodyHtml = '', links = [
   };
   appendThreadEntry(threadId, entry);
   const patch = { triage: outbound ? 'waiting' : 'needs_action', lastActivityAt: entry.sentAt, unreadBy: unreadAfter(threadId, senderId) };
-  if (responseDueAt) patch.responseDueAt = responseDueAt;
+  // D-82: our message starts a new wait with its own date; their reply stops the clock (slaFor reads Waiting only)
+  if (outbound) patch.responseDueAt = responseDueAt || replyResponseDue(thread);
   patchThread(threadId, patch);
   appendThreadAudit(threadId, {
     id: uid('aud'), at: entry.sentAt, event: outbound ? 'SMTP_DISPATCHED' : 'INBOUND_REPLY_INGESTED', actorId: senderId,
@@ -393,7 +422,7 @@ export function promoteToRecord(threadId, messageId, { type = 'rfi', actorId, ti
   addCreatedRecord(record);
   const promotion = { 'change-order': 'promoted_pco', 'daily-log': 'promoted_daily_log' }[type] || 'promoted_field_issue';
   // A daily log entry records what happened; it does not hand the thread to anyone (D-80), so triage stays as it is
-  patchThread(threadId, { promotion, promotedRecordId: code, ...(type === 'daily-log' ? {} : { triage: 'waiting' }), lastActivityAt: at, addLinkedRecordIds: [...((session.threadPatches[threadId] || {}).addLinkedRecordIds || []), code] });
+  patchThread(threadId, { promotion, promotedRecordId: code, ...(type === 'daily-log' ? {} : { triage: 'waiting', ...(dueOn ? { responseDueAt: dueOn } : {}) }), lastActivityAt: at, addLinkedRecordIds: [...((session.threadPatches[threadId] || {}).addLinkedRecordIds || []), code] });
   const noun = { 'change-order': 'PCO', 'daily-log': 'daily log entry' }[type] || 'field issue';
   appendThreadEntry(threadId, { id: uid('evt'), type: 'event', kind: 'promoted', actorId, sentAt: at, recordId: code, text: type === 'daily-log' ? `Added to the daily log as ${code} by ${(getPerson(actorId) || {}).name || 'a team member'}` : `Promoted to ${noun} ${code} and assigned to ${assignee ? `${assignee.name} (${assignee.company})` : 'the reviewer'}` });
   appendThreadAudit(threadId, { id: uid('aud'), at, event: 'RECORD_PROMOTED', actorId, detail: `Message promoted to ${code}` });
@@ -412,7 +441,8 @@ export function promoteToRfi(threadId, messageId, { actorId, title, question, as
     title, question, assignedToId, ballInCourt: assignee ? assignee.company : undefined, dueOn, createdAt: at, createdById: actorId,
     createdInDemo: true, includeIds, sourceMessageId: messageId,
   });
-  patchThread(threadId, { promotion: 'promoted_rfi', promotedRecordId: recordId, triage: 'waiting', lastActivityAt: at, addLinkedRecordIds: [...((session.threadPatches[threadId] || {}).addLinkedRecordIds || []), recordId] });
+  // D-82: the thread waits on the reviewer from here, so its Response due is the RFI's due date
+  patchThread(threadId, { promotion: 'promoted_rfi', promotedRecordId: recordId, triage: 'waiting', ...(dueOn ? { responseDueAt: dueOn } : {}), lastActivityAt: at, addLinkedRecordIds: [...((session.threadPatches[threadId] || {}).addLinkedRecordIds || []), recordId] });
   appendThreadEntry(threadId, { id: uid('evt'), type: 'event', kind: 'promoted', actorId, sentAt: at, recordId, text: `Promoted to ${recordId} and assigned to ${assignee ? `${assignee.name} (${assignee.company})` : 'the reviewer'}` });
   appendThreadAudit(threadId, { id: uid('aud'), at, event: 'RECORD_PROMOTED', actorId, detail: `Message promoted to ${recordId}` });
   return recordId;
@@ -420,9 +450,12 @@ export function promoteToRfi(threadId, messageId, { actorId, title, question, as
 
 /**
  * Update contact and resend (spec §6.1): fixes the bounced recipient's address, re-sends the message, records both.
- * `messageId` is the bounced outbound message; `email` the corrected address.
+ * `messageId` is the bounced outbound message; `email` the corrected address. The first send never arrived, so the
+ * recipient gets the time it allowed again (D-82): Response due restarts from today with the same number of working
+ * days (at least one), and the thread waits on them from now. `updateContact: false` is the Phase 1 step (D-84):
+ * the message is resent to the corrected address and the directory contact is left as it is.
  */
-export function updateContactAndResend(threadId, messageId, { actorId, email }) {
+export function updateContactAndResend(threadId, messageId, { actorId, email, updateContact = true }) {
   const thread = getThread(threadId);
   const original = thread.entries.find((e) => e.id === messageId);
   if (!original || !original.bounce) return null;
@@ -433,10 +466,11 @@ export function updateContactAndResend(threadId, messageId, { actorId, email }) 
     recipients: [{ personId: person ? person.id : null, email, kind: 'to', delivery: 'delivered' }], resendOf: messageId,
   };
   appendThreadEntry(threadId, resend);
-  patchThread(threadId, { triage: 'waiting', lastActivityAt: at, resolvedBounces: [...((session.threadPatches[threadId] || {}).resolvedBounces || []), messageId] });
-  appendThreadAudit(threadId, { id: uid('aud'), at, event: 'CONTACT_UPDATED', actorId, detail: `${person ? person.name : email}: address updated to ${email}` });
-  appendThreadAudit(threadId, { id: uid('aud'), at, event: 'SMTP_DISPATCHED', actorId: original.senderId, detail: `Resent to ${email} (250 2.0.0 OK)` });
-  return resend;
+  const responseDueAt = thread.responseDueAt ? workingDaysAhead(Math.max(1, workingDaysBetween(original.sentAt, thread.responseDueAt))) : null;
+  patchThread(threadId, { triage: 'waiting', responseDueAt, lastActivityAt: at, resolvedBounces: [...((session.threadPatches[threadId] || {}).resolvedBounces || []), messageId] });
+  if (updateContact) appendThreadAudit(threadId, { id: uid('aud'), at, event: 'CONTACT_UPDATED', actorId, detail: `${person ? person.name : email}: address updated to ${email}` });
+  appendThreadAudit(threadId, { id: uid('aud'), at, event: 'SMTP_DISPATCHED', actorId: original.senderId, detail: `Resent to ${email} (250 2.0.0 OK)${responseDueAt ? ` · response due ${responseDueAt.slice(0, 10)}` : ''}` });
+  return { ...resend, responseDueAt };
 }
 
 /**
@@ -518,6 +552,7 @@ export function receiveMail({ fromId = null, fromEmail = '', to, subject = '', b
     toAddress: replyAddress(to), recipients: relayTo.map((personId) => ({ personId, kind: 'to', delivery: 'delivered' })),
   });
   const patch = { triage: internal ? 'waiting' : 'needs_action', lastActivityAt: at, unreadBy: unreadAfter(to, sender.id) };
+  if (internal) patch.responseDueAt = replyResponseDue(thread); // D-82: our message restarts the date
   if (!thread.participantIds.includes(sender.id)) patch.participantIds = [...thread.participantIds, sender.id];
   patchThread(to, patch);
   appendThreadAudit(to, { id: uid('aud'), at, event: 'INBOUND_REPLY_INGESTED', actorId: sender.id, detail: `Reply received via ${replyAddress(to)}${internal ? " from the sender's own mailbox" : ''}${scanned}` });

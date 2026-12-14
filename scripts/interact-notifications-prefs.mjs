@@ -85,7 +85,8 @@ try {
   // 2. Cover: preview, exclusions, start, end.
   await pickOption('Choose a team member', 'Alex Morgan · GC project engineer');
   await sleep(300);
-  check(await has('Alex Morgan will cover 2 items') && await has('Not covered: 2') && await has('not a participant of this Confidential thread'), 'cover preview lists covered and excluded items with the reason');
+  // D-82: three covered (the unmatched mail, RFI-139's review, the overdue response on THR-1025); the bounced Confidential thread is the one left out
+  check(await has('Alex Morgan will cover 3 items') && await has('Not covered: 1') && await has('not a participant of this Confidential thread'), 'cover preview lists covered and excluded items with the reason');
   await page.screenshot({ path: `${out}/prefs-cover-preview.png`, fullPage: true });
   await clickText('Start cover', 'button');
   await sleep(400);

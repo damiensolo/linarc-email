@@ -44,7 +44,8 @@ export function toneToChipStatus(tone, { strong = false } = {}) {
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Correspondence (docs/correspondence/status-model.md, D-16, D-17). Each value renders ONE signal; the signal is the
-// dimension's rendering choice (noted per value), not data. `sla` is computed from Response due (threads.js slaFor).
+// dimension's rendering choice (noted per value), not data. `sla` is computed from Response due (threads.js slaFor)
+// and only while the thread waits on them (D-82): Overdue means they missed the date we gave them.
 
 /** Thread triage; drives the Email screen's segments */
 export const TRIAGE = def([
@@ -54,7 +55,7 @@ export const TRIAGE = def([
   ['draft', 'Draft', 'neutral', 'Signal: word'],
 ]);
 
-/** Response due against today */
+/** Response due against today, while the thread is Waiting on them (D-82); `none` in every other triage state */
 export const SLA = def([
   ['overdue', 'Overdue', 'error', 'Signal: chip'],
   ['due_today', 'Due today', 'warning', 'Signal: chip'],

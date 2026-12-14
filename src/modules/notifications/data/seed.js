@@ -32,7 +32,7 @@ export const UPDATE_SEEDS = Object.freeze([
  */
 export const SIMULATED_EVENTS = Object.freeze([
   { id: 'critical_bounce', label: "Critical: Alex's email to Kenji about RFI-142 bounces (a Critical arrives)" },
-  { id: 'reminder', label: "Reminder: THR-1031's response is still overdue (the same card, one more history row)" },
+  { id: 'reminder', label: "Reminder: THR-1025's response is still overdue (the same card, one more history row)" },
   { id: 'reassign', label: "Reassign: RFI-143's Respond step moves from Elena to Alex" },
   { id: 'cover', label: 'Cover: Alex covers for Sarah from Thursday for two weeks' },
 ]);

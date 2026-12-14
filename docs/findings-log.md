@@ -521,3 +521,24 @@ Why it mattered: the link in every demo and review invitation was dead for as lo
 How it was caught: the user, opening the link on 2026-11-19; `vercel inspect <deployment> --logs` showed the clone.
 What changed: `vercel.json`.
 Case study: Y: a prebuilt-upload project must have Git deployments off, or every push replaces the site with nothing; check `vercel ls` for *Cloning* in the newest production deployment's logs when the alias 404s.
+
+## F-054 · 2026-12-14 · One red chip had two meanings: Overdue was computed for whoever held the thread
+
+Tags: email, notifications, status model
+What happened:
+- A review of app-map frame 01 (Email, List view) asked: does Overdue mean they missed the reply date we gave them, or that we owe a reply? Response due is set on our outgoing email, yet the SUB-088 row (THR-1031) read *Needs action* and *Overdue · 13 Oct*, and the clash thread (THR-1042) read *Needs action* and *Due today* after Dave had already answered.
+- Cause: `slaFor` compared `responseDueAt` with today on every thread that was not resolved, whoever held the next move. The date stayed on the thread after their reply and after a bounce, and a reply sent later inherited it (a message sent today could be Overdue today). Notifications copied the same date onto the reply we owed (*Reply to Dave Miller · Due today*) and kept an *Overdue* response card on a thread whose only message had bounced.
+- The seed hid it: the one Overdue thread was the bounced one, and no thread was Waiting at reset, so the Waiting view was empty and Overdue never appeared where it belongs.
+- Fix (D-82): the reply date runs only while the thread is Waiting on them; a reply stops it, a bounce means it never started, a resend / reply / promotion restarts it; THR-1025 is seeded as the Waiting thread whose date passed; Notifications give a thread's response card timing only for the side that waits.
+Why it mattered: a reviewer could not tell who was late from the screen, and the product would have called an owner's representative overdue, with a reminder count, for a message that never reached her.
+How it was caught: the design team's question on the frame, not a script. Every script passed, because each asserted the count (Overdue 1) and not who the Overdue row was waiting on.
+What changed: `data/threads.js` (`responseDueOf`, `slaFor`), `data/actions.js` (`sendMessage`, `updateContactAndResend`, promote, `receiveMail`), `emailColumns.js`, `ReadingView.vue` (row signal), `data/threads-archive.js` (THR-1025), `notifications/data/items.js`, `actions.js`, `seed.js`, the thread screen's resend confirmation; the smoke and interaction scripts (the Email smoke now fails if any thread that is not Waiting has a timing); `status-model.md`, `spec.md` §7, `screens.md`, `flows.md`, both demo guides, the Notifications spec and status model; app-map frames on the Email and Notifications pages.
+Case study: Y: a status computed from a date needs to say whose date it is; assert the relation (every Overdue thread is Waiting), not only the count; and seed each state on a thread where it is true, or the one example teaches the wrong rule.
+
+## F-056 · 2026-12-14 · The Delivery tab was built but never drawn, and it did not answer its own question
+
+What happened: the design review asked for the thread's Delivery tab to be drawn and listed what it expected there: a row per recipient, who sent the message and when, the reminder count. The tab existed in the prototype since 2026-10-16 but only as the event log, and no app-map frame showed it: frame 02 has the tab bar with Linked items selected.
+Why it mattered: the docs promise "delivery per recipient", yet the only per-recipient state on screen was the weakest one on the message. A message to two people (THR-1042: Dave downloaded the files, Sarah only received it) read as one state, and the reminder count was a line of relay text in one event row.
+How it was caught: the design team's question, not a script. The scripts clicked the tab and looked for one event label each.
+What changed: `deliverySummary` (`view.js`) and the *Last message* block in `DeliveryList` (D-83); assertions on the block in the thread and triage scripts; app-map frames 32 to 34 with a hotspot from 02; the IA node on the Email Flows board.
+Case study: Y: a tab that is one click away still needs its own frame, or nobody reviews it; and drawing it is when the gap between the log we kept and the question the user asks shows up.

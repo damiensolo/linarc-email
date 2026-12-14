@@ -258,11 +258,11 @@ try {
   await sleep(400);
   check(await viewActive('Reading pane') && !(await page.evaluate(() => document.querySelector('[aria-label="Email view"]'))), '9 it opens in the Reading pane view');
   const views = await viewsPane();
-  check(views[0] === 'All13*' && views.includes('Needs action4') && views.includes('Overdue1') && views.includes('Unmatched1'), `9 Views pane after Act 1: All 13, Needs action 4, Overdue 1, Unmatched 1 (${views.join(' | ')})`);
+  check(views[0] === 'All13*' && views.includes('Needs action4') && views.includes('Waiting2') && views.includes('Overdue1') && views.includes('Unmatched1'), `9 Views pane after Act 1: All 13, Needs action 4, Waiting 2, Overdue 1, Unmatched 1 (${views.join(' | ')})`);
   check(await page.evaluate(() => [...document.querySelectorAll('.vp-root label')].some((l) => l.textContent.trim() === 'RFI')), '9 the object-type checkboxes');
-  const signals = (await listRows()).filter((r) => /Needs action|Overdue/.test(r)).length;
-  // one signal per row (D-17): the overdue thread shows Overdue, not a second Needs action chip
-  check((await listRows()).length === 13 && signals === 4, `9 conversation list: 13 rows, a chip only where action is owed (${signals})`);
+  const signals = (await listRows()).filter((r) => /Needs action|Overdue|Delivery failed/.test(r)).length;
+  // one signal per row (D-17, D-82): three Needs action, Delivery failed on the bounced thread, Overdue on the one that waits on Valerie
+  check((await listRows()).length === 13 && signals === 5, `9 conversation list: 13 rows, a chip only where something is owed or late (${signals})`);
   await clickPane('Overdue');
   check((await listRows()).length === 1 && (await filterBadge()).includes('1'), `9 Overdue → 1 row; the Filter badge reads ${await filterBadge()}`);
   await clickPane('Needs action');
@@ -451,9 +451,9 @@ try {
   await goto('correspondence-list&theme=light#list');
   await sleep(800);
   await page.screenshot({ path: `${out}/demo-email-16-linked.png` });
-  // 17: Overdue › THR-1031: Delivery failed → Update contact and resend
-  await click('Overdue');
-  check(/^1 of 1[45] threads$/.test(await summary()), `17 Overdue: ${await summary()}`);
+  // 17: Needs action › THR-1031: Delivery failed → Update contact and resend (D-82: a bounced thread is ours to fix, not Overdue)
+  await click('Needs action');
+  check(/^\d of 1[45] threads$/.test(await summary()), `17 Needs action: ${await summary()}`);
   await clickInRow('Card-reader door hardware voltage mismatch', 'Open');
   await sleep(600);
   check(page.url().includes('THR-1031') && await has('Confidential') && await has('Delivery failed') && (await buttons()).includes('Update contact and resend'), '17 THR-1031: Confidential, Delivery failed, the notice with its action');
@@ -462,7 +462,7 @@ try {
   check(prefilled === 'vchen@riversidehealth.org', `17 corrected address pre-filled (${prefilled})`);
   await click('Update and resend');
   await sleep(1000);
-  check(await has('Contact updated and message resent') && !(await buttons()).includes('Update contact and resend') && await has('Resent'), '17 resent, notice gone');
+  check(await has('Contact updated and message resent to vchen@riversidehealth.org. Response due is now 19 Oct.') && !(await buttons()).includes('Update contact and resend') && await has('Resent'), '17 resent, notice gone, the reply date restarted (19 Oct)');
   await click('Delivery');
   check(await has('Contact updated') && await has('Sent'), '17 Delivery: Contact updated, Sent');
   // 17 (D-72): the thread waits on Valerie again; chase her with one click

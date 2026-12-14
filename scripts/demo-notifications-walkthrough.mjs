@@ -161,7 +161,8 @@ try {
   // 6: the tabs.
   await openDrawer();
   await clickText('Needs action');
-  check((await cards()).some((t) => t.includes('Reply to Dave Miller')) && (await cardText('Reply to Dave Miller')).includes('Due today'), 'A6 Needs action: Reply to Dave Miller, due today');
+  // D-82: a reply we owe carries no Due today or Overdue chip; Response due was the date Alex gave Dave
+  check((await cards()).some((t) => t.includes('Reply to Dave Miller')) && !/Due today|Overdue/.test(await cardText('Reply to Dave Miller')), 'A6 Needs action: Reply to Dave Miller, with no timing chip');
   await clickText('Waiting');
   const w143 = await cardText('Respond RFI-143');
   const w139 = await cardText('Review RFI-139');

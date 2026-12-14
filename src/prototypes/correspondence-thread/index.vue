@@ -81,7 +81,7 @@
               />
             </template>
             <template #bounce-actions="{ entry }">
-              <Button v-if="role.internal" label="Update contact and resend" color-scheme="primary" variant="text" size="small" @onClick="startFix(entry)" />
+              <Button v-if="role.internal" :label="resendOnly ? 'Resend' : 'Update contact and resend'" color-scheme="primary" variant="text" size="small" @onClick="startFix(entry)" />
             </template>
           </ThreadStream>
 
@@ -92,7 +92,7 @@
           <section v-if="!isWide" class="flex flex-col gap-space-12">
             <TabNavigation v-model="tab" :tabs="tabs" aria-label="Thread details" />
             <LinkedItems v-if="tab === 'linked'" :items="linked" :linkable="role.internal && !thread.deletedAt" @open="openRecord" @link="linking = true" />
-            <DeliveryList v-else :rows="delivery" />
+            <DeliveryList v-else :rows="delivery" :summary="deliveryLast" />
           </section>
           </div>
         </template>
@@ -115,7 +115,7 @@
       />
       <!-- D-77: the other records this email is about -->
       <LinkRecordModal :open="linking" :thread="thread" :busy="write.status === 'loading'" @close="linking = false" @confirm="linkRecords" />
-      <FixContactModal :open="!!fixing" :recipient-name="fixingName" :bounce="fixing && fixing.bounce" :busy="write.status === 'loading'" @close="fixing = null" @confirm="resend" />
+      <FixContactModal :open="!!fixing" :recipient-name="fixingName" :bounce="fixing && fixing.bounce" :update-contact="!resendOnly" :busy="write.status === 'loading'" @close="fixing = null" @confirm="resend" />
       <ReminderModal :open="reminding" :thread="thread" :busy="write.status === 'loading'" @close="reminding = false" @confirm="remind" />
       <FollowUpModal :open="followingUp" :thread="thread" :busy="write.status === 'loading'" @close="followingUp = false" @confirm="followUpOn" />
       <FileViewer :open="viewer.open" :files="viewer.files" :index.sync="viewer.index" @close="closeFiles" @download="downloadFile" />
@@ -127,7 +127,7 @@
         <LoadRegion secondary :load="load">
           <template #default>
             <LinkedItems v-if="tab === 'linked'" :items="linked" :linkable="role.internal && !thread.deletedAt" @open="openRecord" @link="linking = true" />
-            <DeliveryList v-else :rows="delivery" />
+            <DeliveryList v-else :rows="delivery" :summary="deliveryLast" />
           </template>
           <template #skeleton><Skeleton v-for="n in 3" :key="n" size="sm" class="my-space-8 w-full" /></template>
         </LoadRegion>
@@ -160,7 +160,7 @@ import {
   ownerOf, followUpFor, canRemind, assignOwner, resolveThread, reopenThread, setFollowUp, sendReminder, RECORD_SCREEN,
 } from '~/modules/correspondence/data';
 import { eventsSandbox } from '~/modules/notifications/data';
-import { threadEntries, summaryView, linkedItems, deliveryRows, costImpactText } from '~/modules/correspondence/view';
+import { threadEntries, summaryView, linkedItems, deliveryRows, deliverySummary, costImpactText } from '~/modules/correspondence/view';
 import Composer from '~/modules/correspondence/components/Composer.vue';
 import { fileViewing } from '~/modules/correspondence/fileViewing';
 import PromotePanel from '~/modules/correspondence/components/PromotePanel.vue';
@@ -198,15 +198,52 @@ const LinkedItems = {
   },
 };
 
-/** Delivery rows (Q-09): event, actor, time; IP, agent and file hash only in a row's expand. Local to this screen. */
+/**
+ * Delivery (D-83): *Last message* answers "did it reach everyone?" (who sent it and when, one row per recipient with
+ * the delivery state and its time, the reminder count), then *History* is the record (Q-09: event, actor, time; IP,
+ * agent and file hash only in a row's expand). One signal per status (D-17): a chip only for Delivery failed.
+ * Local to this screen.
+ */
 const DeliveryList = {
   name: 'DeliveryList',
   components: { StatusChip },
-  props: { rows: { type: Array, required: true } },
-  methods: { chip: (t) => toneToChipStatus(t) },
+  props: { rows: { type: Array, required: true }, summary: { type: Object, default: null } },
+  methods: {
+    chip: (t) => toneToChipStatus(t),
+    time(at) { return this.$moment(at).format('D MMM, HH:mm'); },
+  },
   render(h) {
-    if (!this.rows.length) return h('p', { class: 'm-0 font-label text-fontsize-14 leading-lineheight-20 text-text-subtle' }, 'No delivery events yet');
-    return h(
+    if (!this.rows.length && !this.summary) return h('p', { class: 'm-0 font-label text-fontsize-14 leading-lineheight-20 text-text-subtle' }, 'No delivery events yet');
+    const heading = (text) => h('h3', { class: 'm-0 font-label text-fontsize-14 font-bold leading-lineheight-20 text-text-default' }, text);
+    const small = 'text-fontsize-12 leading-lineheight-16 text-text-subtle';
+    const row = 'flex flex-col gap-space-2 border-b border-border-subtle py-space-8 font-label text-fontsize-14 leading-lineheight-20';
+    const s = this.summary;
+    const last = s
+      ? h('section', { class: 'flex flex-col', attrs: { 'aria-label': 'Last message' } }, [
+          heading('Last message'),
+          h('p', { class: `m-0 font-label ${small}` }, `Sent by ${s.sentBy} · ${this.time(s.sentAt)}`),
+          h('ul', { class: 'm-0 flex list-none flex-col p-0' }, s.recipients.map((r) =>
+            h('li', { key: r.id, class: row }, [
+              h('span', { class: 'flex flex-wrap items-baseline gap-x-space-8' }, [
+                h('span', { class: 'text-text-default' }, r.name),
+                r.company || r.kind ? h('span', { class: small }, [r.company, r.kind].filter(Boolean).join(' · ')) : null,
+              ]),
+              h('span', { class: 'flex flex-wrap items-center gap-space-8' }, [
+                r.tone === 'error'
+                  ? h(StatusChip, { props: { label: r.label, status: this.chip(r.tone), fillStyle: 'outline', type: 'default', removable: false } })
+                  : h('span', { class: 'text-text-default' }, r.label),
+                r.at ? h('span', { class: small }, this.time(r.at)) : null,
+              ]),
+              r.reason ? h('span', { class: `break-words ${small}` }, r.reason) : null,
+            ]),
+          )),
+          s.reminders.count
+            ? h('p', { class: `m-0 pt-space-8 font-label ${small}` }, `Reminders sent: ${s.reminders.count} · last ${this.time(s.reminders.lastAt)}`)
+            : null,
+        ])
+      : null;
+    if (!this.rows.length) return last;
+    const history = h(
       'ol',
       { class: 'm-0 flex list-none flex-col p-0' },
       this.rows.map((r) =>
@@ -227,6 +264,7 @@ const DeliveryList = {
         ]),
       ),
     );
+    return h('div', { class: 'flex flex-col gap-space-20' }, [last, h('section', { class: 'flex flex-col', attrs: { 'aria-label': 'History' } }, [heading('History'), history])]);
   },
 };
 
@@ -256,6 +294,8 @@ export default {
       summaryStatus: 'ready',
       promoting: null,
       fixing: null,
+      // D-84: Phase 1 resends to a corrected address without editing the contact (the correspondence-thread-phase1 slug)
+      resendOnly: false,
       linking: false,
       reminding: false,
       followingUp: false,
@@ -299,6 +339,9 @@ export default {
     },
     delivery() {
       return this.thread ? deliveryRows(this.thread) : [];
+    },
+    deliveryLast() {
+      return this.thread ? deliverySummary(this.thread) : null;
     },
     tabs() {
       // No count badges: the disabled number badge loses its digit in dark mode (F-008), and the counts add nothing here.
@@ -413,10 +456,12 @@ export default {
     resend(email) {
       const messageId = this.fixing.id;
       this.writeThen(
-        () => updateContactAndResend(this.id, messageId, { actorId: this.role.personId, email }),
-        () => {
+        () => updateContactAndResend(this.id, messageId, { actorId: this.role.personId, email, updateContact: !this.resendOnly }),
+        (resent) => {
           this.fixing = null;
-          this.notice = { text: `Contact updated and message resent to ${email}.` };
+          // D-82: the first send never arrived, so the reply date restarts; say the new one
+          const due = resent && resent.responseDueAt ? ` Response due is now ${this.$moment(resent.responseDueAt).format('D MMM')}.` : '';
+          this.notice = { text: `${this.resendOnly ? 'Message resent' : 'Contact updated and message resent'} to ${email}.${due}` };
         },
       );
     },

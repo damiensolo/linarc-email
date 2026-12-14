@@ -168,8 +168,11 @@ function threadItems(thread) {
     }));
   }
 
-  // The expected response, one obligation per cycle (the last message starts the cycle).
-  if (lastMsg && thread.triage !== 'resolved' && !isUnmatched(thread)) {
+  // The expected response, one obligation per cycle (the last message starts the cycle). D-82: a message that bounced
+  // and is not resent yet reached nobody, so nobody owes its response; the Delivery failed item above is the obligation
+  // until the resend starts the cycle.
+  const undelivered = !!lastMsg && !!lastMsg.bounce && !(thread.resolvedBounces || []).includes(lastMsg.id);
+  if (lastMsg && thread.triage !== 'resolved' && !isUnmatched(thread) && !undelivered) {
     const inbound = lastMsg.direction === 'inbound';
     const toIds = inbound ? [] : lastMsg.recipients.filter((r) => r.kind === 'to' && r.personId).map((r) => r.personId);
     const subsumed = !inbound && rfiStep && toIds.some((id) => rfiStep.partyIds.includes(id));
@@ -187,7 +190,8 @@ function threadItems(thread) {
         responsibleId: responder,
         requesterId: inbound ? requester : lastMsg.senderId,
         fallbackRouted: !responder,
-        dueAt: thread.responseDueAt,
+        // D-82: Response due is the date we gave them. A reply we owe carries no date, so it is never Due today or Overdue.
+        dueAt: inbound ? null : thread.responseDueAt,
         createdAt: lastMsg.sentAt,
         action: filed ? { label: 'Add to Q&A', screen: 'rfi', id: `${rfi.id}/email` } : { label: inbound ? 'Reply' : 'Open thread', screen: 'thread', id: thread.id },
         history: [{ id: `${lastMsg.id}-h`, at: lastMsg.sentAt, event: 'ITEM_CREATED', actorId: lastMsg.senderId, detail: filed ? 'Answer received by email; to be added to the Q&A' : inbound ? 'Reply received; a response is expected' : 'Message sent with a response due' }],

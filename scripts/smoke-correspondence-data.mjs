@@ -28,6 +28,13 @@ try {
   for (const r of data.RFIS) if (!status.RFI_STATUS[r.status]) fail(`${r.id} status`);
   console.log('threads', threads.map((t) => `${t.id}:${t.triage}/${data.slaFor(t)}/${data.weakestDelivery(t) ?? '-'}${data.isUnmatched(t) ? '/unmatched' : ''}`).join('  '));
 
+  // D-82: Overdue and Due today are said only of a thread that waits on them. At reset the one overdue thread is
+  // THR-1025 (delivered, unanswered); the bounced THR-1031 and the answered THR-1042 need action and carry no timing.
+  for (const t of threads) if (t.triage !== 'waiting' && data.slaFor(t) !== 'none') fail(`${t.id} is ${t.triage} and ${data.slaFor(t)}`);
+  const overdue = threads.filter((t) => data.slaFor(t) === 'overdue').map((t) => t.id);
+  if (overdue.join() !== 'THR-1025') fail(`overdue at reset: ${overdue}`);
+  if (data.responseDueOf(data.getThread('THR-1031')) || data.responseDueOf(data.getThread('THR-1042'))) fail('a reply date runs on a thread that needs action');
+
   // 2. Role views (D-41).
   for (const role of data.ROLES) {
     const vis = data.visibleThreads(role);
@@ -53,6 +60,7 @@ try {
   if (!data.findPersonByEmail('p.ortiz@acme-glazing.com')) fail('guest not findable');
   data.sendMessage('THR-1042', { senderId: 'usr-alex', body: 'Test', recipients: [{ personId: guest.id, kind: 'to' }], responseDueAt: data.defaultResponseDue() });
   if (data.getThread('THR-1042').triage !== 'waiting') fail('send did not set waiting');
+  if (data.slaFor(data.getThread('THR-1042')) !== 'on_track') fail('our message did not restart the reply date');
   data.postNote('THR-1042', { senderId: 'usr-sarah', body: 'note' });
   const rid = data.promoteToRfi('THR-1042', 'msg-1042-2', { actorId: 'usr-alex', title: 'T', question: 'Q', assignedToId: 'usr-elena', dueOn: data.relDate(5), includeIds: ['att-beam-sketch'] });
   const t42 = data.getThread('THR-1042');
@@ -64,9 +72,12 @@ try {
   data.updateContactAndResend('THR-1031', 'msg-1031-1', { actorId: 'usr-sarah', email: 'vchen@riversidehealth.org' });
   const t31 = data.getThread('THR-1031');
   if (data.weakestDelivery(t31) !== 'delivered' || !t31.resolvedBounces?.includes('msg-1031-1')) fail('resend failed');
+  // D-82: the ask arrives now, so the date restarts with the one working day the first send allowed (Fri 16 → Mon 19 Oct)
+  if (t31.triage !== 'waiting' || data.dayOf(t31.responseDueAt) !== '2026-10-19' || data.slaFor(t31) !== 'on_track') fail(`resend did not restart Response due: ${t31.triage} ${t31.responseDueAt}`);
   data.replyFromLink(data.getLink('tk-marcus-a302'), { body: 'Looks fine' });
   if (!data.getLink('tk-marcus-a302').replied) fail('link reply not marked');
   if (data.getThread('THR-1042').triage !== 'needs_action') fail('inbound reply did not set needs_action');
+  if (data.slaFor(data.getThread('THR-1042')) !== 'none') fail('their reply did not stop the clock');
   // Simulated inbound mail (the sandbox's Simulate inbound email): a team reply from Outlook, a new sender to the
   // project address, a guest reply.
   data.receiveMail({ fromId: 'usr-sarah', to: 'THR-1042', body: 'Answered from Outlook' });

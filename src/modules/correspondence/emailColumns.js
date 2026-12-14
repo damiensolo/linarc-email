@@ -8,7 +8,7 @@
 // the viewer (bold Subject and From, as a mail client) until the thread is opened; the hidden Read column filters it.
 import './gridSlots';
 import { TRIAGE, DELIVERY, PROMOTION, VISIBILITY, CORRESPONDENCE_TYPE, toneToChipStatus } from '~/modules/app/status';
-import { getPerson, getPeople, recordLabel, slaFor, weakestDelivery, isUnmatched, isUnreadFor, isDeleted, linkableRecords, RECORD_KINDS, TODAY, ownerOf, followUpFor, getFile } from './data';
+import { getPerson, getPeople, recordLabel, slaFor, responseDueOf, weakestDelivery, isUnmatched, isUnreadFor, isDeleted, linkableRecords, RECORD_KINDS, TODAY, ownerOf, followUpFor, getFile } from './data';
 import { costImpactText } from './view';
 
 // A cell with only a `left` slot keeps the column value for sorting and filtering without rendering it twice.
@@ -25,6 +25,7 @@ export const VIEWS = [
   { id: 'mine', label: 'Assigned to me', test: (r) => r.mine },
   { id: 'needs_action', label: 'Needs action', test: (r) => r.triage === 'needs_action' },
   { id: 'waiting', label: 'Waiting', test: (r) => r.triage === 'waiting' },
+  // D-82: Overdue is a part of Waiting (they missed the reply date we gave them), never a reply we owe
   { id: 'overdue', label: 'Overdue', test: (r) => r.sla === 'overdue', tone: 'error' },
   { id: 'unmatched', label: 'Unmatched', test: (r) => r.unmatched },
   { id: 'follow_up', label: 'Follow up', test: (r) => r.followUp !== 'none' },
@@ -90,6 +91,7 @@ export function emailRows(threads, moment, role) {
     const last = lastMessage(t);
     const sender = last ? getPerson(last.senderId) : null;
     const sla = slaFor(t);
+    const runningDue = responseDueOf(t); // D-82: a date shows only while their reply is awaited
     const delivery = weakestDelivery(t);
     const unmatched = isUnmatched(t);
     const unread = role ? isUnreadFor(t, role.personId) : false;
@@ -108,7 +110,7 @@ export function emailRows(threads, moment, role) {
       triage: t.triage,
       triageLabel: TRIAGE[t.triage].label,
       sla,
-      dueText: t.responseDueAt ? moment(t.responseDueAt).format('D MMM') : '—',
+      dueText: runningDue ? moment(runningDue).format('D MMM') : '—',
       deliveryKey: delivery,
       deliveryLabel: delivery ? DELIVERY[delivery].label : '—',
       activityText: activity.format('D MMM, HH:mm'),

@@ -37,7 +37,7 @@ try {
   check((await listRows()).length === 12, `list has 12 rows (${(await listRows()).length})`);
   check((await paneSubject()).includes('Grid B-4 HVAC duct'), `pane shows THR-1042: ${await paneSubject()}`);
   const views = await viewsPane();
-  check(views[0] === 'All12*' && views.includes('Needs action4') && views.includes('Overdue1') && views.includes('Unmatched1'), `views pane: ${views.join(' | ')}`);
+  check(views[0] === 'All12*' && views.includes('Needs action4') && views.includes('Waiting1') && views.includes('Overdue1') && views.includes('Unmatched1'), `views pane: ${views.join(' | ')}`);
   check(await page.evaluate(() => !document.querySelector('[aria-label="Email view"]')), 'segments hidden in the Reading view');
   const paneTop = await page.evaluate(() => { const tb = document.querySelector('.rv-root'); const tool = document.querySelector('button[aria-label="Reading pane"]'); return tb && tool ? Math.round(tb.getBoundingClientRect().top - tool.getBoundingClientRect().bottom) : -1; });
   check(paneTop >= 0 && paneTop <= 24, `panes start right under the toolbar (${paneTop}px gap)`);
@@ -48,7 +48,8 @@ try {
   check((await listRows()).length === 4, `Needs action → ${(await listRows()).length} rows`);
   check((await filterBadge()).includes('1'), `Filter badge shows 1 (${await filterBadge()})`);
   await clickPane('Overdue');
-  check((await listRows()).length === 1 && (await listRows())[0].includes('Overdue'), `Overdue → 1 row with the Overdue signal`);
+  // D-82: Overdue is the Waiting thread whose reply date passed (THR-1025), never a thread that needs our action
+  check((await listRows()).length === 1 && (await listRows())[0].includes('Overdue') && (await listRows())[0].includes('PCO-019'), `Overdue → 1 row with the Overdue signal, the thread that waits on Valerie Chen`);
   await clickPane('All');
   check((await listRows()).length === 12 && (await filterBadge()) === '', `All → 12 rows, badge '${await filterBadge()}'`);
 

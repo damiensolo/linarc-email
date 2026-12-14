@@ -46,7 +46,7 @@ Rules: permissions apply to cards, counts, the banner, history, search and prefe
 
 **One canonical item per distinct active obligation or condition**, with per-viewer projections. Not every event is an item: an event creates an item, updates one (a reminder adds a history row and never a new card), resolves one, or produces nothing (an Update that nobody is responsible for).
 
-**Dedup key**: project + source object + obligation type + response cycle or party. Never the channel, never the reminder time. A record may carry several items (THR-1031: an Overdue response obligation and a Delivery failed corrective obligation are two cards with different reasons).
+**Dedup key**: project + source object + obligation type + response cycle or party. Never the channel, never the reminder time. A record may carry several items, one per obligation. A thread's expected response and a bounce are different obligations, but they do not run together (D-82): a message that bounced reached nobody, so until it is resent the thread carries the *Delivery failed* card alone (THR-1031), and the resend starts the response cycle. A response we owe carries no due date (Response due is the date we gave the other party), so a viewer's *Needs action* card on a thread is never Due today or Overdue; an RFI step keeps its own due date for whoever holds it.
 
 **Fields**: id, `eventType`, severity + reason + evidence, title, impact line, project, record (code and link), responsible party, next-action party, requester, fallback, due (response due or the step's due), acknowledgment deadline (Critical), created, last event, history (audit rows), `workStatus` per viewer, `engagement` per viewer, `presentation` per viewer, `routing` per viewer.
 
@@ -97,7 +97,7 @@ When a Critical item is created for the viewer, in order: the item and its proje
 
 Never: auto-open the drawer, steal focus, discard an edit, replay the banner on the next navigation, show a blocking dialog. Re-notification only for a material change or an escalation, each a history row on the same card. An Important item arrives silently (badge count); an Update never changes the badge.
 
-**Simulate event** (sandbox bar, `prototype.events`; the four in `seed.js` SIMULATED_EVENTS): *Critical: Alex's email to Kenji about RFI-142 bounces (a Critical arrives)*, *Reminder: THR-1031's response is still overdue (the same card, one more history row)*, *Reassign: RFI-143's Respond step moves from Elena to Alex*, *Cover: Alex covers for Sarah from Thursday for two weeks*. Writes to the session; Reset clears.
+**Simulate event** (sandbox bar, `prototype.events`; the four in `seed.js` SIMULATED_EVENTS): *Critical: Alex's email to Kenji about RFI-142 bounces (a Critical arrives)*, *Reminder: THR-1025's response is still overdue (the same card, one more history row)*, *Reassign: RFI-143's Respond step moves from Elena to Alex*, *Cover: Alex covers for Sarah from Thursday for two weeks*. Writes to the session; Reset clears.
 
 Assumed: push deep links restore the destination after sign-in; offline acknowledgments queue with *Pending sync* and never stop the server's clock (*Offline and synchronization*); not demoed.
 
@@ -183,7 +183,7 @@ The Email module is unchanged. Mapping of its events and actions to items:
 | Full page | empty segment | the drawer's copy for that view |
 | Full page | bulk | *Acknowledge 4* in the title bar: every row is selectable; the count is the ticked rows the viewer may still acknowledge |
 | Preferences | locked | *Set by Vanguard Construction Group policy* |
-| Preferences › Delegation | preview | *Alex Morgan will cover 2 items from 16 Oct to 30 Oct. Not covered: 2 (Alex Morgan is not a participant of this Confidential thread).* then one line per item, *Covered ·* or *Stays with you ·* |
+| Preferences › Delegation | preview | *Alex Morgan will cover 3 items from 16 Oct to 30 Oct. Not covered: 1 (Alex Morgan is not a participant of this Confidential thread).* then one line per item, *Covered ·* or *Stays with you ·* |
 | Preferences › Delegation | active | *Alex Morgan is covering for you until 30 Oct. New items reach you both; what Alex Morgan can't see stays with you.* with *End cover* |
 | Lost access | — | *You no longer have access to this item.* |
 

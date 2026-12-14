@@ -1,9 +1,11 @@
-// PLACEHOLDER DATA — Correspondence module: resolved threads from the last three months. Seeded 2026-11-04 for the Email
+// PLACEHOLDER DATA — Correspondence module: threads from the last three months. Seeded 2026-11-04 for the Email
 // screen's Reading view (docs/prototypes/correspondence-list.md), so the Views pane counts, the object-type and company
-// filters and the date buckets have something to show. All resolved: a resolved thread owes nobody a response, so these
-// add no Notifications items (notifications/data/items.js) and the Needs action / Overdue / Unmatched counts, the RFI
+// filters and the date buckets have something to show. All resolved but one: a resolved thread owes nobody a response,
+// so these add no Notifications items (notifications/data/items.js) and the Needs action / Unmatched counts, the RFI
 // Email tabs (RFI-142, RFI-143) and the guest role's view (Dave Miller is on none of them) keep the numbers the
-// interaction scripts assert. Merged into the static threads by threads.js.
+// interaction scripts assert. The one open thread is THR-1025 (D-82, 2026-12-14): Waiting on Valerie Chen with its
+// Response due passed, so the Waiting and Overdue views each have a row at reset and Sarah's Notifications carry the
+// one overdue response she waits on. Merged into the static threads by threads.js.
 import { relDate } from './project';
 
 export const ARCHIVE_THREADS = Object.freeze([
@@ -44,12 +46,15 @@ export const ARCHIVE_THREADS = Object.freeze([
   {
     id: 'THR-1025',
     subject: '[RMC-04] PCO-019 — Vibration isolator pricing backup',
-    triage: 'resolved',
+    // D-82: the seeded Overdue thread. Sarah's follow-up of 8 Oct asked for the countersigned directive by 13 Oct; it
+    // was delivered and nobody answered, so the thread waits on Valerie and the date we gave her has passed.
+    ownerId: 'usr-sarah',
+    triage: 'waiting',
     visibility: 'project_public',
     promotion: 'unpromoted',
     promotedRecordId: null,
-    responseDueAt: relDate(-8),
-    lastActivityAt: relDate(-9, '11:05:00'),
+    responseDueAt: relDate(-3),
+    lastActivityAt: relDate(-8, '09:20:00'),
     participantIds: ['usr-sarah', 'usr-valerie'],
     primaryCompany: 'Riverside Health System',
     trade: '23 05 48 · Vibration and Seismic Controls',
@@ -68,10 +73,16 @@ export const ARCHIVE_THREADS = Object.freeze([
         body: 'Sarah — accepted at $18,450. Our facilities director signed the directive this morning; the countersigned copy is in the owner portal.',
         attachmentIds: [], recipients: [],
       },
+      {
+        id: 'msg-1025-3', type: 'message', direction: 'outbound', senderId: 'usr-sarah', sentAt: relDate(-8, '09:20:00'),
+        body: "Valerie — thank you. The countersigned directive isn't in the owner portal yet. Could you upload it, or send it on this thread, by Tuesday? The isolator vendor won't book the order without it and the lead time is five weeks.",
+        attachmentIds: [], recipients: [{ personId: 'usr-valerie', kind: 'to', delivery: 'delivered' }],
+      },
     ],
     audit: [
       { id: 'aud-1025-1', at: relDate(-11, '16:10:03'), event: 'SMTP_DISPATCHED', actorId: 'usr-sarah', detail: 'Message sent via the Linarc relay (250 2.0.0 OK · mx.riversidehealth.org)' },
       { id: 'aud-1025-2', at: relDate(-9, '11:05:07'), event: 'INBOUND_REPLY_INGESTED', actorId: 'usr-valerie', detail: 'Reply received via reply+thr_1025@mail.linarc.io' },
+      { id: 'aud-1025-3', at: relDate(-8, '09:20:04'), event: 'SMTP_DISPATCHED', actorId: 'usr-sarah', detail: 'Message sent via the Linarc relay (250 2.0.0 OK · mx.riversidehealth.org)' },
     ],
   },
   {

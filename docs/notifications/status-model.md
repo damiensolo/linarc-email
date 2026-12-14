@@ -43,7 +43,7 @@ Seen is recorded when the card's record is opened; it never acknowledges. *Mark 
 | `on_track` | Due date | neutral | word |
 | `none` | — | neutral | none |
 
-Overdue is a **filter**, not a view (the Email screen's Overdue segment is this same condition on `sla`).
+Overdue is a **filter**, not a view (the Email screen's Overdue segment is this same condition on `sla`). For a thread's response, `timing` exists only on the side that waits (D-82): Response due is the date we gave the other party, so the card is *Waiting · Overdue* for whoever asked and a reply we owe carries no timing. An RFI step has its own due date, so the party who holds it can be *Needs action · Overdue*.
 
 ### `presentation` (item × viewer; stored)
 | Value | Label | Tone | Signal |
@@ -80,7 +80,7 @@ Overdue is a **filter**, not a view (the Email screen's Overdue segment is this 
 Provider acceptance is never shown as acknowledgment.
 
 ### `eventType` (the prototype catalog; keys, severity and reason rules in `spec.md` §5)
-`thread_response` (one per response cycle; Needs action for whoever owes the response, Waiting for whoever asked; Overdue is its `timing`), `thread_delivery_failed`, `thread_unmatched`, `rfi_step` (the step in hand), `rfi_step_returned`, `drawing_revision_published`, `manual_critical`. Implemented in `src/modules/notifications/data/policy.js` (`EVENT_RULES`) and derived in `items.js`.
+`thread_response` (one per response cycle; Needs action for whoever owes the response, Waiting for whoever asked; `timing` only when the response is theirs to give, and no item while the message that asked for it has bounced and is not resent, D-82), `thread_delivery_failed`, `thread_unmatched`, `rfi_step` (the step in hand), `rfi_step_returned`, `drawing_revision_published`, `manual_critical`. Implemented in `src/modules/notifications/data/policy.js` (`EVENT_RULES`) and derived in `items.js`.
 
 ## Where each dimension is read
 

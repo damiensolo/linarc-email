@@ -95,7 +95,50 @@ export function linkedItems(thread) {
   });
 }
 
-/** Delivery tab rows: event label and tone, actor, time; IP, agent and file in `details` (a row's expand only, Q-09). */
+const KIND_LABEL = { cc: 'Cc', bcc: 'Bcc' };
+const lastAudit = (thread, since, test) => [...thread.audit].reverse().find((a) => a.at >= since && test(a));
+
+/**
+ * Delivery tab, *Last message* (D-83): who sent the last message we sent and when, one row per recipient with the
+ * delivery state and the time it was reached, and how many reminders the thread has had. Null when we have sent
+ * nothing (mail that only came in). The time is when the state happened: the send for Delivered, the recipient's
+ * latest open or download for Link opened / Files downloaded, the bounce for Delivery failed.
+ */
+export function deliverySummary(thread) {
+  const outbound = thread.entries.filter((e) => e.type === 'message' && e.direction === 'outbound');
+  const last = outbound[outbound.length - 1];
+  if (!last || !(last.recipients || []).length) return null;
+  const stateAt = (r) => {
+    const by = (event) => lastAudit(thread, last.sentAt, (a) => a.event === event && a.actorId === r.personId);
+    if (r.delivery === 'sending') return null;
+    if (r.delivery === 'bounced') return (lastAudit(thread, last.sentAt, (a) => a.event === 'SMTP_BOUNCED') || { at: last.sentAt }).at;
+    if (r.delivery === 'link_viewed') return (by('MAGIC_LINK_ACCESSED') || { at: last.sentAt }).at;
+    if (r.delivery === 'downloaded') return (by('ATTACHMENT_DOWNLOADED') || { at: last.sentAt }).at;
+    return last.sentAt;
+  };
+  const reminders = outbound.filter((e) => e.reminder);
+  return {
+    sentBy: personView(last.senderId).name,
+    sentAt: last.sentAt,
+    recipients: last.recipients.map((r, i) => {
+      const p = r.personId ? personView(r.personId) : null;
+      const failed = r.delivery === 'bounced';
+      return {
+        id: `${last.id}-${i}`,
+        name: p ? p.name : r.email,
+        company: p ? p.company : '',
+        kind: KIND_LABEL[r.kind] || '',
+        label: DELIVERY[r.delivery].label,
+        tone: DELIVERY[r.delivery].tone,
+        at: stateAt(r),
+        reason: failed && last.bounce ? `${last.bounce.email}: ${last.bounce.reason}` : '',
+      };
+    }),
+    reminders: { count: reminders.length, lastAt: reminders.length ? reminders[reminders.length - 1].sentAt : null },
+  };
+}
+
+/** Delivery tab, *History*: event label and tone, actor, time; IP, agent and file in `details` (a row's expand only, Q-09). */
 export function deliveryRows(thread) {
   return [...thread.audit].reverse().map((a) => {
     const ev = AUDIT_EVENT[a.event] || { label: a.event, tone: 'neutral' };
