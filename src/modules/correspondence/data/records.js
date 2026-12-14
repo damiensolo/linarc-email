@@ -202,6 +202,52 @@ export const RFIS = Object.freeze([
     },
     closed: false,
   },
+  // PLACEHOLDER DATA. RFI-131 is closed (D-85, 2026-12-14): its two archive threads (THR-1028, THR-1012) show the
+  // closed state: Compose disabled with its tooltip, and one line in place of the reply box.
+  {
+    type: 'rfi',
+    id: 'RFI-131',
+    code: 'RFI-131',
+    title: 'Imaging suite chiller pad: anchor bolt embedment and grout sequence',
+    status: 'closed',
+    rfiType: 'design_clarification',
+    priority: 'medium',
+    sequence: 'Level 1 · Imaging',
+    location: 'Level 1 · Imaging suite · Grid F-6',
+    reference: 'S-501 Detail 3 · M-401',
+    spec: '23 05 48 · Vibration Isolation',
+    assignedToId: 'usr-alex',
+    ballInCourt: null,
+    dueOn: relDate(-20),
+    createdById: 'usr-alex',
+    createdAt: relDate(-30, '10:05:00'),
+    costImpact: 'None',
+    costAmount: null,
+    scheduleImpact: 'None',
+    scheduleDays: 0,
+    question: 'S-501 Detail 3 shows 6" anchor embedment for the chiller pad; the isolator manufacturer asks for 9". Please confirm the embedment and whether the pad thickness changes.',
+    proposedSolution: null,
+    customFields: [{ label: 'Discipline', value: 'Structural' }],
+    answer: 'Use 9" embedment per the isolator manufacturer; it exceeds the structural minimum. No change to the pad thickness.',
+    drawingIds: [],
+    threadId: null,
+    distributionIds: ['usr-elena', 'usr-sarah'],
+    watcherIds: [],
+    qa: [
+      { id: 'qa-131-1', kind: 'question', authorId: 'usr-alex', at: relDate(-30, '10:05:00'), body: null, attachmentIds: [], source: 'linarc' },
+      { id: 'qa-131-2', kind: 'response', authorId: 'usr-elena', at: relDate(-7, '15:42:00'), attachmentIds: [], source: 'linarc', body: 'Use 9" embedment per the isolator manufacturer; it exceeds the structural minimum. No change to the pad thickness.' },
+    ],
+    workflow: {
+      template: 'Design team RFI',
+      steps: [
+        { id: 'wf-131-1', action: 'create', partyIds: ['usr-alex'], processDays: 1, inDate: relDate(-30, '10:05:00'), dueDate: relDate(-29), outDate: relDate(-30, '10:10:00'), status: 'completed' },
+        { id: 'wf-131-2', action: 'respond', partyIds: ['usr-elena'], processDays: 3, inDate: relDate(-30, '10:10:00'), dueDate: relDate(-27), outDate: relDate(-7, '15:42:00'), status: 'completed' },
+        { id: 'wf-131-3', action: 'review', partyIds: ['usr-sarah'], processDays: 2, inDate: relDate(-7, '15:42:00'), dueDate: relDate(-5), outDate: relDate(-6, '09:00:00'), status: 'completed' },
+        { id: 'wf-131-4', action: 'close', partyIds: ['usr-alex'], processDays: 1, inDate: relDate(-6, '09:00:00'), dueDate: relDate(-5), outDate: relDate(-6, '09:30:00'), status: 'completed' },
+      ],
+    },
+    closed: true,
+  },
 ]);
 
 // Submittals and Change Orders (D-74): the stand-ins with the upgraded Email tab. The Email screen links threads to

@@ -72,6 +72,8 @@
             <ThreadStream ref="stream" :entries="entries" :highlight-id="highlightId" @open-attachment="openFiles" @download-attachment="downloadFile" @navigate="$emit('open', threadId)" />
             <!-- A deleted thread takes no reply (D-67): restore it first -->
             <p v-if="deleted" class="m-0 font-label text-fontsize-14 leading-lineheight-20 text-text-subtle">This email is in Deleted. Restore it to reply.</p>
+            <!-- D-85: a thread whose records are all closed takes no reply -->
+            <p v-else-if="closedRecord" class="m-0 font-label text-fontsize-14 leading-lineheight-20 text-text-subtle">{{ closedReply }}</p>
             <Composer
               v-else
               ref="composer"
@@ -114,7 +116,7 @@ import {
   getThread, getDeletedThreads, viewFor, recordLabel, sendMessage, postNote, markRead, isUnreadFor, getPeople,
   ownerOf, followUpFor, canRemind, assignOwner, resolveThread, reopenThread, setFollowUp, sendReminder,
 } from '~/modules/correspondence/data';
-import { threadEntries, summaryView } from '~/modules/correspondence/view';
+import { threadEntries, summaryView, closedRecordOf, closedReplyText } from '~/modules/correspondence/view';
 import { fileViewing } from '~/modules/correspondence/fileViewing';
 import Composer from './Composer.vue';
 import ReminderModal from './ReminderModal.vue';
@@ -150,6 +152,8 @@ export default {
     };
   },
   computed: {
+    closedRecord() { return closedRecordOf(this.thread); },
+    closedReply() { return this.closedRecord ? closedReplyText(this.closedRecord) : ''; },
     triage() {
       return TRIAGE[this.thread.triage];
     },

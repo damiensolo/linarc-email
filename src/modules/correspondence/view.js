@@ -150,3 +150,15 @@ export function deliveryRows(thread) {
     return { id: a.id, at: a.at, label: ev.label, tone: ev.tone, actor: actor.name, detail: a.detail, details };
   });
 }
+
+/**
+ * D-85 (2026-12-14): a closed or rejected record can't send email. A thread whose linked records are all closed takes
+ * no reply: the reply box gives way to one line naming the record. A thread with an open record, or with none, replies
+ * as before; a Resolved thread is not a closed record and keeps its reply box.
+ */
+export function closedRecordOf(thread) {
+  if (!thread || !thread.linkedRecordIds || !thread.linkedRecordIds.length) return null;
+  const records = thread.linkedRecordIds.map(getRecord).filter(Boolean);
+  return records.length && records.every((r) => r.closed) ? records[0] : null;
+}
+export const closedReplyText = (record) => `${record.code} is ${record.status === 'rejected' ? 'rejected' : 'closed'}, so email can't be sent from it. Replies that arrive still show here.`;

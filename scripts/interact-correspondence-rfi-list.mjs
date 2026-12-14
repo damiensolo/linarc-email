@@ -46,17 +46,19 @@ try {
     await sleep(900);
   };
 
-  // 1. The log as the PM: three RFIs, columns, statuses as one signal each.
-  check((await summary()) === '3 RFIs', `PM log: ${await summary()}`);
-  check(await has('BALL IN COURT') && await has('STEP') && await has('RFI-139') && await has('RFI-142') && await has('RFI-143'), 'columns and the three RFIs');
+  // 1. The log as the PM: four RFIs (RFI-131 closed, D-85), columns, statuses as one signal each.
+  check((await summary()) === '4 RFIs', `PM log: ${await summary()}`);
+  check(await has('BALL IN COURT') && await has('STEP') && await has('RFI-131') && await has('RFI-139') && await has('RFI-142') && await has('RFI-143'), 'columns and the four RFIs');
   check(await has('Answered') && await has('Kenji Takahashi, AIA · Studio West Architecture'), 'RFI-139 Answered, RFI-142 with Kenji');
   await page.screenshot({ path: `${out}/rfi-list-pm.png` });
   await clickSegment('Open');
-  check((await summary()) === '2 of 3 RFIs', `Open view: ${await summary()}`);
+  check((await summary()) === '2 of 4 RFIs', `Open view: ${await summary()}`);
   await clickSegment('Answered');
-  check((await summary()) === '1 of 3 RFIs' && await has('RFI-139'), `Answered view: ${await summary()}`);
+  check((await summary()) === '1 of 4 RFIs' && await has('RFI-139'), `Answered view: ${await summary()}`);
   await clickSegment('Overdue');
-  check((await summary()) === '0 of 3 RFIs', `Overdue view: ${await summary()}`);
+  check((await summary()) === '0 of 4 RFIs', `Overdue view: ${await summary()}`);
+  await clickSegment('Closed');
+  check((await summary()) === '1 of 4 RFIs' && await has('RFI-131'), `Closed view: ${await summary()}`);
   await clickSegment('All');
 
   // 2. A row's Open lands on the RFI with Email; the detail's back returns to the log.
@@ -84,7 +86,7 @@ try {
   await clickText('Reset demo data', 'button');
   await page.waitForNavigation({ waitUntil: 'networkidle0' }).catch(() => {});
   await sleep(600);
-  check((await summary()) === '3 RFIs', `after reset: ${await summary()}`);
+  check((await summary()) === '4 RFIs', `after reset: ${await summary()}`);
 } finally {
   await browser.close();
 }

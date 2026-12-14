@@ -12,7 +12,7 @@ export const ARCHIVE_THREADS = Object.freeze([
   {
     id: 'THR-1028',
     unreadBy: ['usr-sarah'], // cc'd on the answer, not opened yet (D-67)
-    subject: '[RMC-04] RFI-139 — Imaging suite chiller pad anchor bolt embedment',
+    subject: '[RMC-04] RFI-131 — Imaging suite chiller pad anchor bolt embedment',
     triage: 'resolved',
     visibility: 'project_public',
     promotion: 'unpromoted',
@@ -23,7 +23,7 @@ export const ARCHIVE_THREADS = Object.freeze([
     primaryCompany: 'Thornton Structural Engineers',
     trade: '05 12 00 · Structural Steel',
     estimatedCostImpact: 0,
-    linkedRecordIds: ['RFI-139'],
+    linkedRecordIds: ['RFI-131'],
     pinId: null,
     aiSummary: null,
     entries: [
@@ -34,7 +34,7 @@ export const ARCHIVE_THREADS = Object.freeze([
       },
       {
         id: 'msg-1028-2', type: 'message', direction: 'inbound', senderId: 'usr-elena', sentAt: relDate(-7, '15:42:00'),
-        body: 'Alex — use 9" embedment per the isolator manufacturer; it exceeds the structural minimum. No change to the pad thickness. I have noted it on RFI-139.',
+        body: 'Alex — use 9" embedment per the isolator manufacturer; it exceeds the structural minimum. No change to the pad thickness. I have noted it on RFI-131.',
         attachmentIds: [], recipients: [],
       },
     ],
@@ -186,7 +186,7 @@ export const ARCHIVE_THREADS = Object.freeze([
   },
   {
     id: 'THR-1012',
-    subject: '[RMC-04] RFI-139 — Chiller pad grout pour sequencing',
+    subject: '[RMC-04] RFI-131 — Chiller pad grout pour sequencing',
     triage: 'resolved',
     visibility: 'project_public',
     promotion: 'unpromoted',
@@ -197,7 +197,7 @@ export const ARCHIVE_THREADS = Object.freeze([
     primaryCompany: 'Thornton Structural Engineers',
     trade: '03 60 00 · Grouting',
     estimatedCostImpact: 0,
-    linkedRecordIds: ['RFI-139'],
+    linkedRecordIds: ['RFI-131'],
     pinId: null,
     aiSummary: null,
     entries: [

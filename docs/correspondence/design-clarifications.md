@@ -1,11 +1,13 @@
 # Email: design clarifications for developers
 
-Answers to the design team's review questions on the Email prototype. One section per question: the answer, the rule to build, and where to see it. Answered: 2 of 11.
+Answers to the design team's review questions on the Email prototype. One section per question: the answer, the rule to build, and where to see it. Answered: 4 of 11.
 
 | # | Question | Answer | Decision |
 |---|---|---|---|
 | 1 | Does Overdue mean they missed our reply date, or that we owe a reply? | They missed the date we gave them. It is never said of a reply we owe. | D-82 |
 | 2 | What does the thread's Delivery tab show? | The last message we sent, one row per recipient, then the event history. | D-83 |
+| 3 | What is the bounce notice, and the Phase 1 resend step? | A notice under the failed message with one action. Phase 1 resends to a corrected address; Phase 2 also updates the contact. | D-84 |
+| 4 | On a closed RFI or Submittal, is Compose hidden or disabled? | Disabled, with a tooltip. One line replaces the reply box. A Resolved thread is not closed and keeps its reply box. | D-85 |
 
 Code paths are under `src/modules/correspondence/` unless they start with `src/`. Frame numbers are on the [Email page](https://www.figma.com/design/9ANM41f3QwNjt27Sl08i8O/Documentation?node-id=4084-9896) of the Documentation file. The demo clock is Friday 16 October 2026.
 
@@ -56,9 +58,9 @@ Default, in project working days: 3 (plain email, drawing), 7 (RFI), 10 (submitt
 
 ## 2. The Delivery tab
 
-**T**he tab sits beside Linked items in the thread's right panel but was never drawn. Needed: one row per recipient, the "Sent by" row and the reminder count.
+**Asked:** the tab sits beside Linked items in the thread's right panel but was never drawn. Needed: one row per recipient, the "Sent by" row and the reminder count.
 
-**I**t is drawn (frames 32 to 34) and the prototype matches. The tab had been built as an event log only; it now opens with the last message.
+**Answer:** it is drawn (frames 32 to 34) and the prototype matches. The tab had been built as an event log only; it now opens with the last message.
 
 **Rule**
 
@@ -88,3 +90,57 @@ The tab has no actions. *Update contact and resend* stays on the failed message;
 - Checks: `node scripts/interact-correspondence-thread.mjs` and `node scripts/interact-correspondence-triage.mjs`, with the dev server running.
 
 **Not built:** the prototype works out each recipient's time from the history events. Production should read it from its per-recipient delivery record.
+
+---
+
+## 3. Bounce notice and resend
+
+**Asked:** draw the notice under a message that bounced, and the Phase 1 resend step. Only Phase 2's *Update contact and resend* was described.
+
+**Rule**
+
+- The action is for internal roles only; a guest sees the notice without it.
+- The notice sits under the failed message, after its files: "Delivery failed", then "{address}: {server reason}", with the action at the right.
+- **Phase 1:** the action is *Resend*. It opens *Resend message*: the failed address and reason, then *Email address*, pre-filled when the directory holds another address for the person. *Resend* sends the same message and files to that address. The contact is not changed.
+- **Phase 2:** the action is *Update contact and resend*. Same modal; it also saves the address to the contact in the project directory.
+- After either: the notice goes, the resend shows as a new message, the thread is Waiting on them and Response due restarts (rule 1).
+
+| | Phase 1 | Phase 2 |
+|---|---|---|
+| Action and modal title | Resend · Resend message | Update contact and resend |
+| Field | Email address | New email address |
+| Button | Resend | Update and resend |
+| Confirmation | "Message resent to {email}. Response due is now {date}." | "Contact updated and message resent to {email}. Response due is now {date}." |
+| History | Resent | Contact updated, Resent |
+
+**See it**
+
+- Thread THR-1031: `?p=correspondence-thread-phase1#THR-1031` (Phase 1), `?p=correspondence-thread#THR-1031` (Phase 2).
+- Code: `data/actions.js` (`updateContactAndResend`, `updateContact`), `components/FixContactModal.vue` (`update-contact`), `src/candidates/ThreadStream/ThreadStream.vue` (the notice).
+- Figma: [35, the notice](https://www.figma.com/design/9ANM41f3QwNjt27Sl08i8O/Documentation?node-id=5894-12572), [36, Resend message](https://www.figma.com/design/9ANM41f3QwNjt27Sl08i8O/Documentation?node-id=5894-12621), [37, Update contact and resend](https://www.figma.com/design/9ANM41f3QwNjt27Sl08i8O/Documentation?node-id=5894-12697).
+
+**Not built:** a bounce on one of several recipients resends to that recipient only in production; the seeded bounces each have one recipient.
+
+---
+
+## 4. Closed record: Compose and the reply box
+
+**Asked:** is Compose hidden or disabled on a closed RFI or Submittal, what does the tooltip say, and what replaces the reply box? Label 13 says a closed RFI can't send email, but frame 06 shows a reply box on a resolved RFI thread, and no closed state was drawn.
+
+**Rule**
+
+- A record is closed when its status is Closed, or Rejected for an RFI. A closed record can't send email.
+- On the record's Email tab, *Compose* stays visible but disabled, with the tooltip "Closed RFIs can't send email" ("Rejected RFIs…", "Closed submittals…", "Closed change orders…").
+- Under each thread, the reply box gives way to one muted line: "{code} is closed, so email can't be sent from it. Replies that arrive still show here."
+- The thread screen and the Email screen's reading pane show the same line when every record the thread links is closed. A thread with an open record, or with none, replies as before.
+- A **Resolved** thread is not a closed record. It keeps its reply box, and replying reopens it (rule 1). Frame 06 is correct.
+- Inbound replies still land on the thread. *Add to Q&A* and the workflow moves are gone on a closed RFI.
+
+**See it**
+
+- Closed RFI-131 with two Resolved threads: `?p=correspondence-context-rfi#RFI-131` (Email tab), `?p=correspondence-thread#THR-1028`.
+- Code: `view.js` (`closedRecordOf`, `closedReplyText`), `components/record/RecordEmailTab.vue`, `src/prototypes/correspondence-context-rfi/index.vue`, `components/ReadingPane.vue`, `src/prototypes/correspondence-thread/index.vue`.
+- Figma: [38, the closed Email tab with the tooltip](https://www.figma.com/design/9ANM41f3QwNjt27Sl08i8O/Documentation?node-id=5897-12643), [06, the reading pane on RFI-131](https://www.figma.com/design/9ANM41f3QwNjt27Sl08i8O/Documentation?node-id=4284-6270), [label 13](https://www.figma.com/design/9ANM41f3QwNjt27Sl08i8O/Documentation?node-id=4128-3491).
+- Checks: `node scripts/interact-correspondence-thread.mjs` (the line and the disabled Compose), `node scripts/interact-correspondence-rfi-list.mjs` (the Closed view).
+
+**Not built:** reopening a closed record. When it reopens, the reply box comes back by the same rule.

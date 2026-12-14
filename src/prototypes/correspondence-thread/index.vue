@@ -86,7 +86,8 @@
           </ThreadStream>
 
           <!-- The reply footer sticks to the bottom of the page while the thread scrolls (D-67) -->
-          <Composer v-if="!(thread && thread.deletedAt)" ref="composer" :draft-key="id" :allow-note="role.internal" :busy="write.status === 'loading'" footer-class="-bottom-space-20 pb-space-20" @send="send" @open-attachment="openFiles" />
+          <p v-if="closedRecord" class="m-0 font-label text-fontsize-14 leading-lineheight-20 text-text-subtle">{{ closedReply }}</p>
+          <Composer v-else-if="!(thread && thread.deletedAt)" ref="composer" :draft-key="id" :allow-note="role.internal" :busy="write.status === 'loading'" footer-class="-bottom-space-20 pb-space-20" @send="send" @open-attachment="openFiles" />
 
           <!-- Below 1024px the right panel's content moves inline at the end (§1). -->
           <section v-if="!isWide" class="flex flex-col gap-space-12">
@@ -160,7 +161,7 @@ import {
   ownerOf, followUpFor, canRemind, assignOwner, resolveThread, reopenThread, setFollowUp, sendReminder, RECORD_SCREEN,
 } from '~/modules/correspondence/data';
 import { eventsSandbox } from '~/modules/notifications/data';
-import { threadEntries, summaryView, linkedItems, deliveryRows, deliverySummary, costImpactText } from '~/modules/correspondence/view';
+import { threadEntries, summaryView, linkedItems, deliveryRows, deliverySummary, costImpactText, closedRecordOf, closedReplyText } from '~/modules/correspondence/view';
 import Composer from '~/modules/correspondence/components/Composer.vue';
 import { fileViewing } from '~/modules/correspondence/fileViewing';
 import PromotePanel from '~/modules/correspondence/components/PromotePanel.vue';
@@ -305,6 +306,9 @@ export default {
     };
   },
   computed: {
+    /** D-85: every linked record closed → no reply box, one line instead. */
+    closedRecord() { return closedRecordOf(this.thread); },
+    closedReply() { return this.closedRecord ? closedReplyText(this.closedRecord) : ''; },
     triage() {
       return TRIAGE[this.thread.triage];
     },

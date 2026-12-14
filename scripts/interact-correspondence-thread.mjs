@@ -84,6 +84,19 @@ try {
     await page.screenshot({ path: `${out}/thread-after-resend.png` });
   }
 
+  // --- THR-1028 on closed RFI-131 (D-85): one line, no reply box; the RFI's Email tab disables Compose with its tooltip
+  await page.goto(`http://localhost:${port}/?p=correspondence-thread&theme=light#THR-1028`, { waitUntil: 'networkidle0' });
+  await sleep(700);
+  check(await has("RFI-131 is closed, so email can't be sent from it.") && !(await buttons()).includes('Send'), 'closed record: the line replaces the reply box');
+  await page.screenshot({ path: `${out}/thread-closed-record.png` });
+  await page.goto(`http://localhost:${port}/?p=correspondence-context-rfi&theme=light#RFI-131`, { waitUntil: 'networkidle0' });
+  await sleep(700);
+  await click('Email');
+  await sleep(500);
+  const compose = await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.offsetParent && x.textContent.trim() === 'Compose'); return b ? (b.disabled || b.getAttribute('aria-disabled') === 'true' || /disabled/.test(b.className)) : null; });
+  check(compose === true && await has("RFI-131 is closed, so email can't be sent from it."), `closed RFI tab: Compose disabled (${compose}) and the line`);
+  await page.screenshot({ path: `${out}/rfi-closed-email-tab.png` });
+
   // --- THR-1042: trace, promote
   await page.goto(`http://localhost:${port}/?p=correspondence-thread&theme=light#THR-1042`, { waitUntil: 'networkidle0' });
   await sleep(300);

@@ -94,7 +94,8 @@
                     </template>
                   </template>
                 </ThreadStream>
-                <Composer v-if="!record.closed" :ref="`composer-${t.id}`" :draft-key="t.id" :allow-note="role.internal" :busy="write.status === 'loading'" footer-class="-bottom-space-20 pb-space-20" @send="(m) => send(t.id, m)" @open-attachment="openFiles" />
+                <p v-if="record.closed" class="m-0 font-label text-fontsize-14 leading-lineheight-20 text-text-subtle">{{ closedReplyText(record) }}</p>
+                <Composer v-else :ref="`composer-${t.id}`" :draft-key="t.id" :allow-note="role.internal" :busy="write.status === 'loading'" footer-class="-bottom-space-20 pb-space-20" @send="(m) => send(t.id, m)" @open-attachment="openFiles" />
               </article>
             </section>
 
@@ -177,7 +178,7 @@ import {
   addToQa, postQaStep, routeRfi, approveRfi, reviseRfi, rejectRfi, closeRfi, setWatchers, RECORD_SCREEN,
 } from '~/modules/correspondence/data';
 import { eventsSandbox } from '~/modules/notifications/data';
-import { threadEntries } from '~/modules/correspondence/view';
+import { threadEntries, closedReplyText } from '~/modules/correspondence/view';
 import Composer from '~/modules/correspondence/components/Composer.vue';
 import ComposePanel from '~/modules/correspondence/components/ComposePanel.vue';
 import AddToQaPanel from '~/modules/correspondence/components/AddToQaPanel.vue';
@@ -326,6 +327,7 @@ export default {
     this.write.destroy();
   },
   methods: {
+    closedReplyText,
     go,
     threadEntries,
     chip: (tone) => toneToChipStatus(tone),

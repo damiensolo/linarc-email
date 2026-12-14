@@ -23,7 +23,8 @@
       <ThreadStream :entries="threadEntries(t)" @navigate="$emit('open-record', $event)" @open-attachment="(f, all, i) => $emit('open-files', f, all, i)" @download-attachment="$emit('download-file', $event)" />
       <!-- The footer bleeds over the scroller's 20px bottom padding, as on the thread page (F-043); without it the
            entries scroll into view in the strip under the footer. -->
-      <Composer v-if="!record.closed" :ref="`composer-${t.id}`" :draft-key="t.id" :allow-note="role.internal" :busy="busy" footer-class="-bottom-space-20 pb-space-20" @send="(m) => $emit('send', t.id, m)" @open-attachment="(f, all, i) => $emit('open-files', f, all, i)" />
+      <p v-if="record.closed" class="m-0 font-label text-fontsize-14 leading-lineheight-20 text-text-subtle">{{ closedReplyText(record) }}</p>
+      <Composer v-else :ref="`composer-${t.id}`" :draft-key="t.id" :allow-note="role.internal" :busy="busy" footer-class="-bottom-space-20 pb-space-20" @send="(m) => $emit('send', t.id, m)" @open-attachment="(f, all, i) => $emit('open-files', f, all, i)" />
     </article>
   </section>
 </template>
@@ -33,7 +34,7 @@ import Button from '@/components/Button/Button.vue';
 import StatusChip from '@/components/StatusChip/StatusChip.vue';
 import ThreadStream from '~/candidates/ThreadStream/ThreadStream.vue';
 import { TRIAGE, VISIBILITY, toneToChipStatus } from '~/modules/app/status';
-import { threadEntries } from '../../view';
+import { threadEntries, closedReplyText } from '../../view';
 import Composer from '../Composer.vue';
 
 export default {
@@ -53,6 +54,7 @@ export default {
     return { TRIAGE, VISIBILITY };
   },
   methods: {
+    closedReplyText,
     threadEntries,
     chip: (tone) => toneToChipStatus(tone),
     /** The host calls this once a send is acknowledged, so the thread's composer clears. */
