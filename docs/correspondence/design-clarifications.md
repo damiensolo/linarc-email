@@ -1,6 +1,6 @@
 # Email: design clarifications for developers
 
-Answers to the design team's review questions on the Email prototype. One section per question: the answer, the rule to build, and where to see it. Answered: 6 of 11.
+Answers to the design team's review questions on the Email prototype. One section per question: the answer, the rule to build, and where to see it. Answered: 8 of 11.
 
 | # | Question | Answer | Decision |
 |---|---|---|---|
@@ -10,6 +10,8 @@ Answers to the design team's review questions on the Email prototype. One sectio
 | 4 | On a closed RFI or Submittal, is Compose hidden or disabled? | Disabled, with a tooltip. One line replaces the reply box. A Resolved thread is not closed and keeps its reply box. | D-85 |
 | 5 | Which layout is final for the files under a message? | A tile each with the name and size below, for sent and received messages. | D-86 |
 | 6 | What happens after *Take a photo*, and which icon? | The device's own camera opens; the photo comes back as a chip, then a tile once sent. Camera icon. | D-87 |
+| 7 | What is the Phase 1 picker with Linarc Drive only? | *Choose from Linarc Drive*: one list of the drive's files, no drive checkboxes or groups, its own empty state. | D-88 |
+| 9 | What replaces *Mark resolved* once a thread is resolved, and which buttons stay? | *Reopen* takes its place. Owner, Follow up and the rest stay; Send reminder goes. The reply box stays. | D-89 |
 
 Code paths are under `src/modules/correspondence/` unless they start with `src/`. Frame numbers are on the [Email page](https://www.figma.com/design/9ANM41f3QwNjt27Sl08i8O/Documentation?node-id=4084-9896) of the Documentation file. The demo clock is Friday 16 October 2026.
 
@@ -202,3 +204,60 @@ The tab has no actions. *Update contact and resend* stays on the failed message;
 - Checks: `node scripts/interact-correspondence-field.mjs`, with the dev server running.
 
 **Not built:** the photo's location, and a camera inside the app (for example, several shots in a row). The system camera gives one photo per tap.
+
+---
+
+## 7. Linarc Drive picker (Phase 1)
+
+**Asked:** draw the Phase 1 picker, which shows only Linarc Drive: its title, file list and empty state. Frame 19 shows Phase 2, with a checkbox and a group for each drive.
+
+**Rule**
+
+| | Phase 1 (frames 40, 41) | Phase 2 (frame 19) |
+|---|---|---|
+| Tool tooltip and modal title | Choose from Linarc Drive | Choose from cloud drive |
+| Description | Files in this project's Linarc Drive. A pick is sent as a copy. | Files in Linarc Drive and the project's connected drives. A pick is sent as a copy. |
+| Drive checkboxes | None | One per drive, Linarc Drive first |
+| List | One list, no headings | Grouped by drive |
+
+- Each row has a checkbox, the file name, "{folder} · {date}" on a second line, and the size on the right. A file over 20 MB adds "· by secure link".
+- Search covers the file name and folder. Picks show as chips above the list, with "1 selected" before them. The button reads *Attach*, then *Attach 2* for two picks.
+- **Empty drive:** the list holds one line, "No files in Linarc Drive yet. Files added to the project's Drive show here." *Attach* stays disabled.
+- **No match:** "No files match "{q}". Try a word from the file name or folder." Both phases use this line.
+- A pick is copied into the message as a file and is sent like any attachment.
+
+**See it**
+
+- `?p=correspondence-thread-phase1#THR-1042`: the cloud tool in the reply box. `?p=correspondence-thread#THR-1042` shows Phase 2.
+- Code: `components/MessageTools.vue` (`linarcOnly`, `driveLabel`), `data/cloud.js` (`pickerCloudFiles(limit, { linarcOnly })`), `src/candidates/SmartPicker/SmartPicker.vue` (`noItemsText`, `searchHint`). The Phase 1 screen provides `emailPhase1` (`src/prototypes/correspondence-thread/index.vue`).
+- Figma: [40, the list](https://www.figma.com/design/9ANM41f3QwNjt27Sl08i8O/Documentation?node-id=5911-12823), [41, empty](https://www.figma.com/design/9ANM41f3QwNjt27Sl08i8O/Documentation?node-id=5911-12948), [19, Phase 2](https://www.figma.com/design/9ANM41f3QwNjt27Sl08i8O/Documentation?node-id=4238-7737).
+- Checks: `node scripts/interact-correspondence-composer.mjs`, with the dev server running. Its Phase 1 block checks the title, the list and the no-match line.
+
+**Not built:** folders you can browse into. Phase 1 is one searchable list, and the folder is only a second line on each row. The empty drive is drawn only: the seed always has files.
+
+---
+
+## 9. After Mark resolved
+
+**Asked:** what replaces *Mark resolved* once a thread is resolved, and which buttons stay? Only the unresolved state was drawn (frames 23 and 24).
+
+| | Thread page (title bar) | Reading pane (icon buttons) |
+|---|---|---|
+| Replaced | *Mark resolved* → *Reopen* (outline button) | circle-check → rotate-ccw, tooltip "Reopen" |
+| Stays | Owner select, *Follow up* | *Follow up*, *Mark as unread*, *Delete*, *Open thread* |
+| Goes | *Send reminder*: nothing is owed | *Send reminder* |
+
+**Rule**
+
+- *Mark resolved*: the status reads **Resolved**, the follow-up date clears, and the stream gains "Marked resolved by {name}". Acknowledgement: "Marked resolved. Nothing is owed on this thread."
+- *Reopen*: the status follows the last message again: **Needs action** if it came in, **Waiting on them** if we sent it. The stream gains "Reopened by {name}"; acknowledgement "Reopened."
+- The reply box stays (D-85). Sending a reply, or a new inbound message, reopens the thread by itself; no *Reopen* click is needed.
+- In the list a Resolved row shows no chip. Only internal roles see *Mark resolved* and *Reopen*; a deleted thread shows neither.
+
+**See it**
+
+- `?p=correspondence-thread#THR-1019` (seeded Resolved; THR-1028 is on closed RFI-131, so it shows the closed line instead of a reply box), or *Mark resolved* on `#THR-1042`. The Email screen's reading pane shows the same.
+- Code: `data/actions.js` (`resolveThread`, `reopenThread`), `src/prototypes/correspondence-thread/index.vue` (title-bar actions), `components/ReadingPane.vue` (icon buttons).
+- Figma: [42, thread page](https://www.figma.com/design/9ANM41f3QwNjt27Sl08i8O/Documentation?node-id=5913-12912), [43, reading pane](https://www.figma.com/design/9ANM41f3QwNjt27Sl08i8O/Documentation?node-id=5913-13285), [23](https://www.figma.com/design/9ANM41f3QwNjt27Sl08i8O/Documentation?node-id=4366-9159), [24](https://www.figma.com/design/9ANM41f3QwNjt27Sl08i8O/Documentation?node-id=4367-9422).
+
+**Not built:** an undo on the acknowledgement. *Reopen* is the way back.
