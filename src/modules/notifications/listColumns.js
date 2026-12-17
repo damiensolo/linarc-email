@@ -7,6 +7,7 @@ import '~/modules/correspondence/gridSlots';
 import { SEVERITY, WORK_STATUS, TIMING, ROUTING, PRESENTATION, ENGAGEMENT } from '~/modules/app/status';
 import { TODAY, getPerson } from '~/modules/correspondence/data';
 import { EVENT_FAMILIES } from './data';
+import { projectLabel } from '~/modules/app/scope';
 
 const BLANK = { type: 'text', componentProps: { value: '' } };
 
@@ -56,6 +57,7 @@ export function notificationRows(items, moment, { person = null } = {}) {
       routingText: ROUTING[it.routing].label + (it.routing === 'covering' ? ` ${name(it.coveringForId)}` : ''),
       responsibleText: it.responsibleId ? name(it.responsibleId) : `Fallback: ${name(it.fallbackId)}`,
       recordText: it.recordLabel || '—',
+      projectText: projectLabel(it.projectId),
       ageText: ago(it.lastEventAt),
       sourceText: sourceOf(it.key),
       familyLabel: (EVENT_FAMILIES.find((f) => f.id === it.family) || {}).label || '',
@@ -73,7 +75,7 @@ export function notificationRows(items, moment, { person = null } = {}) {
  * @param {(row) => void} onAction  the row's primary action (opens the record)
  * @param {{ team: boolean }} opts   the Team scope adds the Person column
  */
-export function notificationColumns(onAction, { team = false } = {}) {
+export function notificationColumns(onAction, { team = false, allProjects = false } = {}) {
   const options = (dim) => Object.values(dim).filter((s) => s.label).map((s) => ({ label: s.label, value: s.label }));
   return [
     { field: 'title', label: 'NOTIFICATION', type: 'ShortText', width: 360, readonly: true, frozen: true },
@@ -102,6 +104,7 @@ export function notificationColumns(onAction, { team = false } = {}) {
         center: BLANK,
       },
     },
+    ...(allProjects ? [{ field: 'projectText', label: 'PROJECT', type: 'ShortText', width: 200, readonly: true, customProps: { treatAsSelectFilter: true } }] : []),
     { field: 'recordText', label: 'RECORD', type: 'ShortText', width: 130, readonly: true },
     { field: 'responsibleText', label: 'RESPONSIBLE', type: 'ShortText', width: 170, readonly: true, customProps: { treatAsSelectFilter: true } },
     {

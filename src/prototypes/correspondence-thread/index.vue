@@ -13,7 +13,8 @@
   <AppShell screen="thread" header-size="comfortable" title="Email thread" :right-panel="isWide" :scrollable-content="true">
     <template #header>
       <span class="flex min-w-0 items-center gap-space-8">
-        <HeaderToolIcon type="back" aria-label="Back to Email" @click="back" />
+        <!-- Opened from a record, the shell shows "Back to RFI-142" here instead (D-92) -->
+        <HeaderToolIcon v-if="!fromRecord" type="back" aria-label="Back to Email" @click="back" />
         <span v-if="load.hasData && thread" class="truncate font-label text-fontsize-16 font-bold leading-lineheight-24 text-text-default">{{ thread.subject }}</span>
         <Skeleton v-else size="md" class="w-space-124 shrink-0" :class="{ invisible: !load.indicator }" />
         <Chip v-if="thread" :label="thread.id" size="small" fill-style="solid" type="default" :removable="false" class="shrink-0" />
@@ -153,7 +154,7 @@ import InlineNotice from '~/candidates/InlineNotice/InlineNotice.vue';
 import { createLoad } from '~/candidates/LoadRegion/createLoad';
 import { mockRequest } from '~/modules/mock/request';
 import AppShell from '~/modules/app/AppShell.vue';
-import { currentRoute, go, isBuilt } from '~/modules/app/router';
+import { currentRoute, currentOrigin, go, isBuilt } from '~/modules/app/router';
 import { TRIAGE, VISIBILITY, CORRESPONDENCE_TYPE, toneToChipStatus } from '~/modules/app/status';
 import {
   ROLES, THREADS, currentRole, setRole, getThread, getThreads, getDeletedThreads, inboundSandbox, viewFor, getPerson, getGuests, getPeople, getRecord,
@@ -290,6 +291,7 @@ export default {
     const asked = currentRoute().id;
     return {
       role: currentRole(),
+      fromRecord: !!currentOrigin(),
       id: asked && getThread(asked) ? asked : THREADS[0].id,
       thread: null,
       isWide: window.innerWidth >= 1024,

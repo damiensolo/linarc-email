@@ -179,7 +179,7 @@ export default {
       const url = new URL(window.location.href);
       if (value === 'instant') url.searchParams.delete('latency');
       else url.searchParams.set('latency', value);
-      window.history.replaceState(null, '', url);
+      window.history.replaceState(window.history.state, '', url);
     },
     showChrome() {
       this.$nextTick(this.measureChrome);
@@ -187,13 +187,14 @@ export default {
     currentSlug(slug) {
       const url = new URL(window.location.href);
       url.searchParams.set('p', slug);
+      const navigated = slug === readQuerySlug(); // by router.go() or Back: the history entry's state (its origin, D-92) stays
       // A record id belongs to the screen it was opened on; picking another screen starts without one.
       if (this.received && !this.current.inbound) this.received = null;
       if (slug !== readQuerySlug()) {
         url.hash = '';
         this.routeHash = '';
       }
-      window.history.replaceState(null, '', url);
+      window.history.replaceState(navigated ? window.history.state : null, '', url);
     },
   },
   mounted() {
@@ -287,7 +288,7 @@ export default {
       const url = new URL(window.location.href);
       if (url.searchParams.has('theme')) {
         url.searchParams.set('theme', dark ? 'dark' : 'light');
-        window.history.replaceState(null, '', url);
+        window.history.replaceState(window.history.state, '', url);
       }
       this.applyTheme();
       try {

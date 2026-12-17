@@ -10,6 +10,7 @@ import './gridSlots';
 import { TRIAGE, DELIVERY, PROMOTION, VISIBILITY, CORRESPONDENCE_TYPE, toneToChipStatus } from '~/modules/app/status';
 import { getPerson, getPeople, recordLabel, slaFor, responseDueOf, weakestDelivery, isUnmatched, isUnreadFor, isDeleted, linkableRecords, RECORD_KINDS, TODAY, ownerOf, followUpFor, getFile } from './data';
 import { costImpactText } from './view';
+import { projectLabel } from '~/modules/app/scope';
 
 // A cell with only a `left` slot keeps the column value for sorting and filtering without rendering it twice.
 const BLANK = { type: 'text', componentProps: { value: '' } };
@@ -105,6 +106,8 @@ export function emailRows(threads, moment, role) {
     const kinds = t.linkedRecordIds.map((id) => (RECORD_KINDS.find((k) => recordKind(id) === k.id) || {}).id).filter(Boolean);
     const row = {
       id: t.id,
+      projectId: t.projectId,
+      projectText: projectLabel(t.projectId),
       subject: t.subject,
       linkedText: t.linkedRecordIds.length ? t.linkedRecordIds.map(recordLabel).join(', ') : '—',
       fromText: sender ? `${sender.name} · ${sender.company}` : '—',
@@ -212,7 +215,7 @@ export const actionLabel = (row) => (row.draft ? 'Edit' : row.deleted ? 'Restore
  * @param {{ canSeeCost: boolean }} role  cost column only for roles that may see cost (D-41)
  * @param {{ phase1?: boolean }} opts  D-90: Phase 1 drops the Letter column and its hidden Letter type filter (D-78 is Phase 2)
  */
-export function emailColumns(onAction, { canSeeCost }, { phase1 = false } = {}) {
+export function emailColumns(onAction, { canSeeCost }, { phase1 = false, allProjects = false } = {}) {
   const triageOptions = [...Object.values(TRIAGE).map((s) => ({ label: s.label, value: s.label })), { label: 'Draft', value: 'Draft' }];
   const deliveryOptions = Object.values(DELIVERY).map((s) => ({ label: s.label, value: s.label }));
   const companyOptions = [...new Set(getPeople().map((p) => p.company))].sort().map((c) => ({ label: c, value: c }));
@@ -222,6 +225,8 @@ export function emailColumns(onAction, { canSeeCost }, { phase1 = false } = {}) 
   const emph = (field) => ({ left: { type: 'emph-text', componentProps: { value: (r) => r[field], bold: (r) => r.unread } }, center: BLANK });
   return [
     { field: 'subject', label: 'SUBJECT', type: 'ShortText', width: 300, readonly: true, frozen: true, cell: emph('subject') },
+    // D-92: with All projects on, each row names its project
+    ...(allProjects ? [{ field: 'projectText', label: 'PROJECT', type: 'ShortText', width: 200, readonly: true, customProps: { treatAsSelectFilter: true } }] : []),
     // D-78: the project's correspondence number and letter type, for the threads the GC started
     ...(phase1 ? [] : [{ field: 'letterText', label: 'LETTER', type: 'ShortText', width: 150, readonly: true }]),
     // A promoted record is one of the linked records, so there is no separate Promoted column.

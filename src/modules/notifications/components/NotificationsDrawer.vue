@@ -100,19 +100,22 @@ export default {
     role() {
       return currentRole();
     },
-    /** One project in the MVP (Q-A3): both scopes show the same items; the switch is rendered for the review. */
+    /** All projects by default, as the bell counts them all (D-92); the switch narrows to the project in hand. */
     scopes() {
       return [
         { value: 'all', label: 'All projects' },
         { value: 'current', label: PROJECT.code },
       ];
     },
+    keep() {
+      return this.scope === 'current' ? (it) => it.projectId === PROJECT.id : () => true;
+    },
     ready() {
       return this.load.hasData;
     },
     counts() {
       this.tick; // eslint-disable-line no-unused-expressions
-      return countsFor(this.role);
+      return countsFor(this.role, this.keep);
     },
     tabs() {
       const c = this.counts;
@@ -124,13 +127,13 @@ export default {
     },
     criticals() {
       this.tick; // eslint-disable-line no-unused-expressions
-      return this.ready ? criticalItems(this.role) : [];
+      return this.ready ? criticalItems(this.role, this.keep) : [];
     },
     /** The tab's rows without the Criticals shown above (Updates and All list everything). */
     rows() {
       this.tick; // eslint-disable-line no-unused-expressions
       if (!this.ready) return [];
-      const items = viewItems(this.role, this.view);
+      const items = viewItems(this.role, this.view, this.keep);
       if (this.view === 'updates') return items;
       const shown = new Set(this.criticals.map((it) => it.key));
       return items.filter((it) => !shown.has(it.key));

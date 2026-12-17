@@ -24,33 +24,43 @@ import {
   ListX,
   Mail,
   MapPinned,
+  MessageCircle,
   MessageSquareMore,
   Network,
   PencilRuler,
   ProjectModuleIcon,
   Receipt,
   ScrollText,
-  Send,
   ShieldCheck,
   UserCog,
  Bell } from '@development/linarc-icons';
+import CommunicationModuleIcon from './CommunicationModuleIcon';
 
 /** Top-nav module tile. `icon` is a module icon from @development/linarc-icons (ProjectModuleIcon, FinanceModuleIcon,
  *  DocsModuleIcon, FieldModuleIcon, ScheduleModuleIcon, QualityModuleIcon, PayrollModuleIcon). A module whose icon
  *  isn't in the package yet is built like the library's PreconstructionModuleIcon.js (P-014) until it moves there. */
-export const MODULE = { label: 'Project', ariaLabel: 'Project', icon: ProjectModuleIcon, showChevron: true };
 
 /** Accent for the selected tool (on the dark top nav) and the rail's selector: the module's accent tokens, which are the
  *  same in both themes (orange for Project, teal for Preconstruction, …). Never `--text-primary`: on the dark nav it
  *  disappears in light mode. */
-export const ACCENT = { text: 'var(--text-accent-orange)', icon: 'var(--icon-accent-orange)' };
+export const MODULES = {
+  project: {
+    tile: { label: 'Project', ariaLabel: 'Project', icon: ProjectModuleIcon, showChevron: true },
+    accent: { text: 'var(--text-accent-orange)', icon: 'var(--icon-accent-orange)' },
+  },
+  // D-92: Email, Chat and Notifications for every project a person is on. Its sections are the rail; the tool strip is
+  // empty, because it would repeat the three icons beside it. "Comms": the full word doesn't fit the 82px tile. Violet is proposed (no menu section uses it).
+  communication: {
+    tile: { label: 'Comms', ariaLabel: 'Communication', icon: CommunicationModuleIcon, showChevron: true },
+    accent: { text: 'var(--text-accent-violet)', icon: 'var(--icon-accent-violet)' },
+  },
+};
 
 /** Tools in the top-nav strip, in order. One rail each below. `menuItem` is the tool's row in the module mega menu
  *  (MEGA_MENU item id): that row shows as current, and picking it opens the tool. */
 export const TOOLS = [
-  // Correspondence (docs/correspondence/spec.md §2): Communication › Email is the upgraded project Email screen (D-40);
-  // Drawings and RFIs are stand-ins for the compose and Email-tab hosts.
-  { id: 'communication', label: 'Communication', icon: Mail, menuItem: 'collaboration' },
+  // The Project module's tools. Drawings and RFIs are stand-ins for the compose and Email-tab hosts. Email and
+  // Notifications left this strip for their own module (D-92).
   { id: 'drawings', label: 'Drawings', icon: PencilRuler, menuItem: 'plan-sheets' },
   { id: 'rfis', label: 'RFIs', icon: FileQuestion, menuItem: 'rfi' },
   { id: 'submittals', label: 'Submittals', icon: FileCheck, menuItem: 'submittals' },
@@ -70,14 +80,14 @@ const rail = (tool, items) =>
 export const RAILS = {
   // Only rails with a screen (docs/correspondence/screens.md: no dead rails). Needs action, Waiting, Overdue and
   // Unmatched are segments on the Email screen, not rail items.
-  // Notifications (D-52, amended 2026-10-26): a rail item under Email; `screens` names the other screens that keep it
-  // highlighted (the preferences page).
+  // `screens` names the other screens that keep an item highlighted (a thread, the preferences page).
   communication: rail('communication', [
-    ['Email', Mail, { screen: 'email' }],
+    ['Email', Mail, { screen: 'email', screens: ['thread'] }],
+    ['Chat', MessageCircle, { screen: 'chat' }],
     ['Notifications', Bell, { screen: 'notifications', screens: ['notificationsPrefs'] }],
   ]),
   drawings: rail('drawings', [['Sheets', PencilRuler, { screen: 'sheet' }]]),
-  rfis: rail('rfis', [['All RFIs', List, { screen: 'rfis' }]]),
+  rfis: rail('rfis', [['All RFIs', List, { screen: 'rfis', screens: ['rfi'] }]]),
   // Submittals and Change orders (D-74): one stand-in record each, with the upgraded Email tab; no log screens yet.
   submittals: rail('submittals', [['Submittals', List, { screen: 'submittal' }]]),
   'change-orders': rail('change-orders', [['Change orders', List, { screen: 'changeOrder' }]]),
@@ -113,10 +123,15 @@ export const MEGA_MENU = [
           { iconColor: 'var(--border-accent-grey)', bookmarked: true }],
         ['admin', 'Admin', 'Settings & User Management', UserCog, { iconColor: 'var(--border-default)' }],
       ]),
+      // D-92: covers every project, so it sits with Portfolio; each row opens its section (`screen`, router.js).
+      section('communication', 'Communication', 'violet', 'icon-accent-violet', [
+        ['email', 'Email', 'Project email', Mail, { screen: 'email' }],
+        ['chat', 'Chat', 'Messages & channels', MessageCircle, { screen: 'chat' }],
+        ['notifications', 'Notifications', 'What needs your action', Bell, { screen: 'notifications' }],
+      ]),
       section('project', 'Project', 'orange', 'icon-accent-orange', [
         ['information', 'Information', 'Project Information & Activity', Info],
         ['directory', 'Directory', 'Details Directory & Templates', Bolt],
-        ['collaboration', 'Collaboration', 'Communications & Notes', Send],
         ['closeout', 'Closeout', 'Field, Financial & Document Closeout', FolderCheck],
         ['config', 'Config', 'Field, Financial & Document Closeout', FolderCheck],
       ]),

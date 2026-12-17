@@ -41,6 +41,7 @@ Every check that a screen keeps is a script, run from the repo root with the dev
 | `interact-correspondence-rfi-list.mjs` | The RFI log: views and counts, row → RFI → back, rail, guest, Reset | 12 |
 | `interact-correspondence-dwg.mjs` | Sheet: pin → popover → compose with the markup → send; superseded S-201; guest | 19 |
 | `interact-correspondence-portal.mjs` | Secure link page: files, the quick response (D-73), reply, expired, account holder | 24 |
+| `interact-communication-nav.mjs` | Header icons, panels, *Back to*, menu, badges, All projects, draft, phone menu (D-92) | 29 |
 | `interact-notifications-drawer.mjs` | Bell, drawer and banner per role, acknowledge, snooze, a Critical arriving, guest, 390, Reset | 32 |
 | `interact-notifications-list.mjs` | All notifications: scopes, views, Team column, bulk Acknowledge, row card, guest, Reset | 16 |
 | `interact-notifications-prefs.mjs` | Preferences: preset, matrix, locked cells, Save, cover preview and start / end, the override from the full page | 16 |

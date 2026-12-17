@@ -2,8 +2,9 @@
 // tabs and the secure link page. Static threads below; what a person changes in the demo (replies, notes, links,
 // promotions, resends) is merged from the session by `getThread()` (D-29). Statuses are keys into status.js.
 import { session } from '~/modules/session';
-import { TODAY, relDate, dayOf } from './project';
+import { TODAY, relDate, dayOf, PROJECT } from './project';
 import { ARCHIVE_THREADS } from './threads-archive';
+import { OTHER_PROJECT_THREADS } from './threads-other-project';
 import { getPerson } from './people';
 import { SEED_LETTER_NUMBERS } from './templates';
 
@@ -221,7 +222,7 @@ export const THREADS = Object.freeze([
 ]);
 
 /** Static threads plus the ones started in this demo session (compose). */
-const allBase = () => [...THREADS, ...ARCHIVE_THREADS, ...session.newThreads];
+const allBase = () => [...THREADS, ...ARCHIVE_THREADS, ...OTHER_PROJECT_THREADS, ...session.newThreads];
 
 /** Deleted (D-67): soft, in the Deleted view until restored; out of the inbox, the record Email tabs and the counts. */
 export const isDeleted = (thread) => !!thread.deletedAt;
@@ -239,7 +240,7 @@ export function getThread(id) {
   const linkedRecordIds = [...base.linkedRecordIds, ...(patch.addLinkedRecordIds || [])];
   // D-78: the project's correspondence number and type (seeded for the threads the GC started; new ones get theirs on send)
   const letterNo = base.letterNo || SEED_LETTER_NUMBERS[id] || null;
-  return { unreadBy: [], deletedAt: null, ownerId: null, followUpAt: null, remindAtDue: false, letterNo, letterType: letterNo ? base.letterType || 'general' : null, ...base, ...patch, entries, audit, linkedRecordIds, letterNo };
+  return { projectId: PROJECT.id, unreadBy: [], deletedAt: null, ownerId: null, followUpAt: null, remindAtDue: false, letterNo, letterType: letterNo ? base.letterType || 'general' : null, ...base, ...patch, entries, audit, linkedRecordIds, letterNo };
 }
 
 /** Every thread that is not deleted (the inbox, the record tabs, Notifications, the sandbox's reply destinations). */
@@ -282,7 +283,7 @@ export function weakestDelivery(thread) {
 }
 
 /** Unmatched: arrived at the project address and linked to nothing yet (spec §4). */
-export const isUnmatched = (thread) => thread.linkedRecordIds.length === 0;
+export const isUnmatched = (thread) => thread.linkedRecordIds.length === 0 && !thread.filedToProject;
 
 // --- Triage (D-72, 2026-11-14): owner, follow-up, reminders. Stored on the thread; nothing here is derived from mail.
 

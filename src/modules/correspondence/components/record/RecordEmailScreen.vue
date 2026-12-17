@@ -6,7 +6,7 @@
        ThreadStream + composer per thread; D-48, D-50); the right panel holds Activity (record and email events) and the
        Distribution list (who the record's email suggests first). The host screens (correspondence-context-sub / -co)
        only name the kind. Role (D-41): guests see their own threads only. -->
-  <AppShell :screen="screenName" header-size="comfortable" :title="noun[0].toUpperCase() + noun.slice(1)" :right-panel="isWide" :scrollable-content="true">
+  <AppShell :screen="screenName" :record-id="record ? record.id : null" header-size="comfortable" :title="noun[0].toUpperCase() + noun.slice(1)" :right-panel="isWide" :scrollable-content="true">
     <template #header>
       <span class="flex min-w-0 items-center gap-space-8">
         <HeaderToolIcon type="back" aria-label="Back to Email" @click="back" />

@@ -7,7 +7,7 @@
        only there, so nobody mistakes it for composing an RFI (D-50); it opens the slide-over with the RFI pinned. An inbound message can
        be added to Q&A without retyping it; a workflow move can notify the next party by email. The right panel holds
        Activity (record and email events) and Watchers; below 1024px it moves under the tabs' content. -->
-  <AppShell screen="rfi" header-size="comfortable" title="RFI" :right-panel="isWide" :scrollable-content="true">
+  <AppShell screen="rfi" :record-id="record ? record.id : null" header-size="comfortable" title="RFI" :right-panel="isWide" :scrollable-content="true">
     <template #header>
       <span class="flex min-w-0 items-center gap-space-8">
         <HeaderToolIcon type="back" aria-label="Back" @click="back" />

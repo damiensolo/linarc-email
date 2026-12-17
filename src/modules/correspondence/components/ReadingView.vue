@@ -81,6 +81,7 @@ import SplitPane from '~/candidates/SplitPane/SplitPane.vue';
 import { TRIAGE, SLA, DELIVERY, toneToChipStatus } from '~/modules/app/status';
 import { recordLabel, linkableRecords } from '~/modules/correspondence/data';
 import { VIEWS, VIEW_FIELD, KIND_FIELD, RECORD_FIELD, COMPANY_FIELD, ACTIVITY_FIELD, KIND_OPTIONS, ACTIVITY_OPTIONS, isFolderView } from '~/modules/correspondence/emailColumns';
+import { otherProjectLabel } from '~/modules/app/scope';
 import ReadingPane from './ReadingPane.vue';
 
 const WIDE = 1024;
@@ -153,7 +154,7 @@ export default {
         from: r.fromName,
         time: r.timeText,
         subject: r.subject,
-        snippet: r.snippet,
+        snippet: [otherProjectLabel(r.projectId), r.snippet].filter(Boolean).join(' · '), // D-92
         hasAttachments: r.hasAttachments,
         unread: !!r.unread,
         signal: this.signalFor(r),

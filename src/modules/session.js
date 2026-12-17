@@ -39,6 +39,9 @@ const empty = () => ({
   ntfHistory: {}, // item → history rows appended (acknowledged, snoozed, assigned, reminders, cover, overrides)
   ntfCover: {}, // the active cover { forId, byId, from, to, startedAt } (empty when none)
   ntfPrefs: {}, // personId → { preset, matrix, quiet }
+  // Chat (src/modules/chat/data/, D-92)
+  chatMessages: {}, // conversationId → messages sent in the demo
+  chatRead: {}, // conversation|person → when they last opened it
 });
 
 function read() {

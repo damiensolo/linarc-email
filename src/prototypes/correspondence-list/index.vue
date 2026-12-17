@@ -114,6 +114,7 @@ import { mockRequest } from '~/modules/mock/request';
 import AppShell from '~/modules/app/AppShell.vue';
 import { currentRoute, go } from '~/modules/app/router';
 import { session, setSetting } from '~/modules/session';
+import { ALL_PROJECTS, projectScope, inScope } from '~/modules/app/scope';
 import {
   PROJECT, ROLES, currentRole, setRole, visibleThreads, deletedThreads, listDrafts, clearDraft, inboundSandbox, linkThreadToRecords,
   markRead, markUnread, deleteThreads, restoreThreads, resolveThread,
@@ -230,6 +231,10 @@ export default {
     };
   },
   computed: {
+    /** The top nav's project filter (D-92). */
+    scope() {
+      return projectScope();
+    },
     /** The tooltip and the icon's accessible name: one sentence, the address in full (D-42). */
     addressNote() {
       return `Mail sent to ${this.project.inboundAddress} lands here.`;
@@ -249,7 +254,7 @@ export default {
       return EMPTY[this.folder];
     },
     columns() {
-      return emailColumns((row) => this.onAction(row), this.role, { phase1: this.phase1 });
+      return emailColumns((row) => this.onAction(row), this.role, { phase1: this.phase1, allProjects: this.scope === ALL_PROJECTS });
     },
     /**
      * The table's selection toolbar (D-67): only what email can do. Cut, copy, paste, Deselect and Select all are off;
@@ -261,6 +266,11 @@ export default {
       if (this.folder === 'deleted') return { ...base, delete: off, actions: [{ key: 'restore', label: 'Restore' }] };
       if (this.folder === 'drafts') return { ...base, actions: [] };
       return { ...base, actions: [{ key: 'unread', label: 'Mark as unread' }, { key: 'read', label: 'Mark as read' }, { key: 'resolve', label: 'Mark resolved' }] };
+    },
+  },
+  watch: {
+    scope() {
+      this.fetch();
     },
   },
   created() {
@@ -278,8 +288,8 @@ export default {
         (signal) =>
           mockRequest(
             () => ({
-              inbox: emailRows(visibleThreads(this.role), this.$moment, this.role),
-              deleted: emailRows(deletedThreads(this.role), this.$moment, this.role),
+              inbox: emailRows(visibleThreads(this.role).filter((t) => inScope(t.projectId)), this.$moment, this.role).sort((x, y) => y.lastActivityAt.localeCompare(x.lastActivityAt)),
+              deleted: emailRows(deletedThreads(this.role).filter((t) => inScope(t.projectId)), this.$moment, this.role),
               drafts: draftRows(listDrafts(this.role), this.$moment),
             }),
             { signal },
@@ -415,7 +425,7 @@ export default {
       const next = this.mode === 'list' ? '#list' : selectedId ? `#reading=${encodeURIComponent(selectedId)}` : '';
       if (url.hash === next) return;
       url.hash = next;
-      window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+      window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
     },
     onAction(row) {
       if (!row) return;

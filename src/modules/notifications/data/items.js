@@ -52,6 +52,7 @@ function base(key, eventType, fields) {
     impact: '',
     costImpact: null, // shown only to canSeeCost roles (D-41)
     project: PROJECT.code,
+    projectId: PROJECT.id,
     recordId: null,
     recordLabel: '',
     threadId: null,
@@ -107,6 +108,7 @@ function threadItems(thread) {
   const recordId = thread.linkedRecordIds[0] || thread.promotedRecordId || null;
   const common = {
     threadId: thread.id,
+    projectId: thread.projectId,
     recordId,
     recordLabel: recordId ? recordLabel(recordId) : '',
     watcherIds: thread.participantIds,
@@ -410,8 +412,9 @@ export const VIEWS = Object.freeze([
   { id: 'all', label: 'All' },
 ]);
 
-export function viewItems(role, view) {
-  const items = itemsFor(role);
+/** `keep` narrows the items (the project filter, D-92); the bell never narrows. */
+export function viewItems(role, view, keep = () => true) {
+  const items = itemsFor(role).filter(keep);
   const shown = (it) => it.presentation === 'shown';
   switch (view) {
     case 'needs_action':
@@ -426,11 +429,11 @@ export function viewItems(role, view) {
 }
 
 /** Critical items the viewer may see (own and, for the PM, project oversight): the Critical section (spec §6). */
-export const criticalItems = (role) => sortItems(itemsFor(role).filter((it) => it.open && it.severity === 'critical' && it.presentation !== 'archived'));
+export const criticalItems = (role, keep = () => true) => sortItems(itemsFor(role).filter((it) => keep(it) && it.open && it.severity === 'critical' && it.presentation !== 'archived'));
 
 /** The bell and the drawer header (spec §6): explainable counts. */
-export function countsFor(role) {
-  const items = itemsFor(role);
+export function countsFor(role, keep = () => true) {
+  const items = itemsFor(role).filter(keep);
   const counted = items.filter((it) => it.counted);
   const criticals = items.filter((it) => it.open && it.severity === 'critical' && ['assigned', 'fallback', 'covering', 'requester', 'oversight'].includes(it.routing));
   return {

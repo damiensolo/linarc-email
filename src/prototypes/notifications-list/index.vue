@@ -78,6 +78,7 @@ import { createLoad } from '~/candidates/LoadRegion/createLoad';
 import { mockRequest } from '~/modules/mock/request';
 import AppShell from '~/modules/app/AppShell.vue';
 import { go } from '~/modules/app/router';
+import { ALL_PROJECTS, projectScope, inScope } from '~/modules/app/scope';
 import { ROLES, currentRole, setRole } from '~/modules/correspondence/data';
 import { itemsFor, teamItems, sortItems, acknowledge, markSeen, eventsSandbox } from '~/modules/notifications/data';
 import { VIEWS, VIEW_FIELD, notificationRows, notificationColumns, notificationQuickFilters } from '~/modules/notifications/listColumns';
@@ -133,6 +134,10 @@ export default {
     };
   },
   computed: {
+    /** The top nav's project filter (D-92). */
+    project() {
+      return projectScope();
+    },
     summary() {
       if (!this.load.hasData) return '';
       const n = this.filtered ? this.shown : this.rows.length;
@@ -140,7 +145,7 @@ export default {
       return n === this.rows.length ? `${n} ${noun}` : `${n} of ${this.rows.length} ${noun}`;
     },
     columns() {
-      return notificationColumns((row) => this.onAction(row), { team: this.scope === 'team' });
+      return notificationColumns((row) => this.onAction(row), { team: this.scope === 'team', allProjects: this.project === ALL_PROJECTS });
     },
     emptyText() {
       return EMPTY[this.scope];
@@ -149,6 +154,11 @@ export default {
         every table; an acknowledged or watched row simply doesn't count). */
     acknowledgeable() {
       return this.selected.filter((key) => (this.rows.find((r) => r.key === key) || {}).canAcknowledge);
+    },
+  },
+  watch: {
+    project() {
+      this.fetch();
     },
   },
   created() {
@@ -161,9 +171,9 @@ export default {
     /** The rows of the current scope, as grid rows. */
     produce() {
       if (this.scope === 'team') {
-        return teamItems(this.role).flatMap((p) => notificationRows(p.items, this.$moment, { person: p.personId }));
+        return teamItems(this.role).flatMap((p) => notificationRows(p.items.filter((it) => inScope(it.projectId)), this.$moment, { person: p.personId }));
       }
-      const mine = itemsFor(this.role).filter((it) => (this.scope === 'mine' ? MINE.includes(it.routing) : ['watching', 'oversight'].includes(it.routing)));
+      const mine = itemsFor(this.role).filter((it) => inScope(it.projectId) && (this.scope === 'mine' ? MINE.includes(it.routing) : ['watching', 'oversight'].includes(it.routing)));
       return notificationRows(sortItems(mine), this.$moment);
     },
     fetch() {

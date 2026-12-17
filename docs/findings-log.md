@@ -558,3 +558,9 @@ Why it mattered: `spec.md` §3 limits Confidential items to participants and pro
 How it was caught: writing the app-map notes and checking each one against the code. The scripts only opened My team as the project manager, who may see everything.
 What changed: `src/modules/notifications/data/items.js` (My team filters by the viewer and hides cost from roles without it; a resolved bounce says *Open thread*, no warning); one new check in each of `interact-notifications-list.mjs` and `demo-notifications-walkthrough.mjs`. The app map already drew both correctly.
 Case study: Y: test a shared list as the person with the least access, not the most.
+
+## F-059 · 2026-12-17 · Moving Communication out of Project showed which screens had no rail item
+
+What happened: the RFI page and the email thread were listed on no rail, so the shell fell back to the first tool. While that was Communication the thread looked right by luck and the RFI page highlighted Communication; with Communication gone, RFIs highlighted Drawings.
+What changed: both are listed (`screens` in `nav.js`). A detail screen always goes in its list item's `screens`.
+Also: `history.replaceState(null, …)` in App.vue and the Email screen wiped the history entry's state, which now carries the way back (D-92); both keep `window.history.state`. And the module tile is 82px wide: *Communication* is cut off, so the tile says *Comms* (the menu and labels use the full word).

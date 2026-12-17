@@ -27,7 +27,30 @@ export const SCREENS = Object.freeze({
   // Notifications (docs/notifications/screens.md): rail-less screens opened from the bell (D-52)
   notifications: 'notifications-list',
   notificationsPrefs: 'notifications-preferences',
+  chat: 'chat-home', // D-92
 });
+
+/** The Communication module's screens (D-92): opened from a record, they offer the way back to it. */
+const COMMUNICATION = ['email', 'thread', 'chat', 'notifications', 'notificationsPrefs'];
+
+// The record the current screen shows, set by AppShell: screens have a default record when the hash names none.
+let recordInView = null;
+export function setRecordInView(id) {
+  recordInView = id || null;
+}
+
+/**
+ * Where a person was before they entered Communication: { screen, id }, or null. It rides on the history entry, so
+ * Back, Forward and a reload keep it, and it is carried along while they move inside the module.
+ */
+export const currentOrigin = () => (window.history.state && window.history.state.from) || null;
+
+function originFor(screen) {
+  if (!COMMUNICATION.includes(screen)) return null;
+  const here = currentRoute();
+  if (COMMUNICATION.includes(here.screen)) return currentOrigin();
+  return recordInView ? { screen: here.screen, id: here.id || recordInView, recordId: recordInView } : null;
+}
 
 const SLUG_TO_SCREEN = Object.fromEntries(Object.entries(SCREENS).map(([screen, slug]) => [slug, screen]));
 
@@ -60,7 +83,8 @@ export function href(screen, id) {
 export function go(screen, id) {
   const target = href(screen, id);
   if (!target) return false;
-  window.history.pushState(null, '', target);
+  const from = originFor(screen);
+  window.history.pushState(from ? { from } : null, '', target);
   window.dispatchEvent(new Event(NAVIGATE_EVENT));
   return true;
 }

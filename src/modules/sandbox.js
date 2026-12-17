@@ -1,5 +1,5 @@
 import Vue from 'vue';
-import { Bell, HelpCircle, LogOut, Settings } from '@development/linarc-icons';
+import { Headset, HelpCircle, LogOut, Megaphone, Settings } from '@development/linarc-icons';
 
 // Sandbox chrome visibility (the "Prototypes" bar in App.vue). Toggled by the settings gear in each screen's
 // top nav (account rail, P-045; the hamburger drawer on narrow screens). Remembered per browser; ?chrome=0 starts hidden.
@@ -35,12 +35,15 @@ export function accountWithSettings(show) {
 }
 
 /** Hamburger drawer actions (≤736px) with the same toggle, so it is reachable on a phone too. */
-export function overflowWithSettings() {
+export function overflowWithSettings(communication = []) {
   return {
     actions: [
-      // The phone's way to the bell (the desktop account rail is hidden in hamburger mode); AppShell handles the id.
-      { id: 'notifications', label: 'Notifications', icon: Bell },
-      { id: 'help', label: 'Help', icon: HelpCircle },
+      // The phone's way to Email, Chat and Notifications (the account rail is hidden in hamburger mode), then the Help
+      // menu's rows; AppShell handles the ids (D-92).
+      ...communication,
+      { id: 'helpCenter', label: 'Help center', icon: HelpCircle },
+      { id: 'whatsNew', label: "What's new", icon: Megaphone },
+      { id: 'support', label: 'Contact support', icon: Headset },
       { id: 'settings', label: sandbox.controls ? 'Hide prototype controls' : 'Show prototype controls', icon: Settings },
       { id: 'logout', label: 'Logout', icon: LogOut },
     ],

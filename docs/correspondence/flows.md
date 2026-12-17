@@ -6,7 +6,7 @@
 
 ```
 Project (module, top nav) · project Riverside Medical Center
-├─ Communication (tool)
+├─ Communication (its own module since D-92, see ../navigation/communication-ia.md)
 │  ├─ Email (rail) → correspondence-list
 │  │  ├─ Views: All · Assigned to me (D-72) · Needs action · Waiting · Overdue · Unmatched · Follow up (D-72) · folders Drafts · Deleted (D-67)
 │  │  ├─ Reading pane view (default, D-65): Views pane · Thread list (Preview / List) · Reading pane

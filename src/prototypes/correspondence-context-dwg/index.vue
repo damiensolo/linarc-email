@@ -4,7 +4,7 @@
        "Email about this markup", which opens the compose panel with the drawing pinned at its revision and the
        cropped markup preview (DrawingPinPreview candidate) under the linked record. The sheet is an SVG drawn with
        tokens (SheetSvg), one pin at Grid B-4; S-201 Rev 1 is the superseded case. Not the Drawings product. -->
-  <AppShell screen="sheet" header-size="comfortable" title="Sheet">
+  <AppShell screen="sheet" :record-id="drawing ? drawing.id : null" header-size="comfortable" title="Sheet">
     <template #header>
       <span class="flex min-w-0 items-center gap-space-8">
         <HeaderToolIcon type="back" aria-label="Back" @click="back" />

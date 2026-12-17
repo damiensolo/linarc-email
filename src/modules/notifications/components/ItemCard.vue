@@ -14,6 +14,7 @@
             <StatusChip v-if="item.severity === 'critical'" :label="severity.label" :status="chipStatus(severity.tone, true)" fill-style="solid" type="default" :removable="false" />
             <StatusChip v-if="item.timing === 'overdue' || item.timing === 'due_today'" :label="timing.label" :status="chipStatus(timing.tone)" fill-style="outline" type="default" :removable="false" />
             <span v-else-if="item.timing === 'on_track'">Due {{ day(item.dueAt) }}</span>
+            <span v-if="otherProjectLabel(item.projectId)" class="text-text-default">{{ otherProjectLabel(item.projectId) }}</span>
             <span v-if="item.recordLabel" class="text-text-default">{{ item.recordLabel }}</span>
             <span>{{ routingText }}</span>
             <span v-if="item.engagement === 'acknowledged'">Acknowledged {{ clock(item.acknowledgedAt) }}</span>
@@ -80,6 +81,7 @@ import { TODAY, getPerson } from '~/modules/correspondence/data';
 import { SEVERITY, TIMING, ROUTING, OVERRIDE_OUTCOME, AUDIT_EVENT, toneToChipStatus } from '~/modules/app/status';
 import { acknowledge, snooze, unsnooze, archive, takeOwnership, markSeen, snoozeOptions } from '~/modules/notifications/data';
 import { go } from '~/modules/app/router';
+import { otherProjectLabel } from '~/modules/app/scope';
 import AssignModal from './AssignModal.vue';
 import SeverityModal from './SeverityModal.vue';
 
@@ -149,6 +151,7 @@ export default {
     },
   },
   methods: {
+    otherProjectLabel,
     name: (id) => (getPerson(id) || {}).name || 'nobody',
     day: (iso) => (iso ? new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : ''),
     clock: (iso) => (iso ? iso.slice(11, 16) : ''),

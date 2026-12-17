@@ -249,11 +249,10 @@ try {
   await page.screenshot({ path: `${out}/demo-email-08-thread.png` });
 
   // ===== Act 2 · From an email to a formal RFI
-  // 9: Communication in the top nav → the Email screen in the Reading pane
-  // the top nav's tools are TopNavBar `.tools-item` divs, not buttons
+  // 9: the Email icon in the top nav → its panel → Open Email → the Email screen in the Reading pane (D-92)
   let navClicked = true;
-  try { await clickFirst('Communication', '.tools-item'); await sleep(800); } catch (e) { navClicked = false; }
-  check(navClicked && page.url().includes('p=correspondence-list'), `9 Communication in the top nav opens the Email screen (${page.url().split('?')[1]})`);
+  try { await page.evaluate(() => document.querySelector('[data-test$="AccountSettingsEmail"]').click()); await sleep(900); await clickFirst('Open Email', 'button'); await sleep(900); } catch (e) { navClicked = false; }
+  check(navClicked && page.url().includes('p=correspondence-list'), `9 the Email icon › Open Email opens the Email screen (${page.url().split('?')[1]})`);
   if (!page.url().includes('p=correspondence-list')) await goto('correspondence-list&theme=light');
   await sleep(400);
   check(await viewActive('Reading pane') && !(await page.evaluate(() => document.querySelector('[aria-label="Email view"]'))), '9 it opens in the Reading pane view');
