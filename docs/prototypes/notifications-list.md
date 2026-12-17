@@ -1,7 +1,7 @@
 # Notifications › All notifications (`notifications-list`)
 
 - **Date:** 2026-10-26
-- **Figma:** [04 · Notifications › All notifications](https://www.figma.com/design/9ANM41f3QwNjt27Sl08i8O/Documentation?node-id=4187-3683) on the Documentation file's **Notifications** page (`4187:3492`); the drawer and banner are frames 01 and 02 on the same page (`4187:3531`, `4187:3607`), the card states frame 03 (`4187:3759`)
+- **Figma:** [18 · Notifications › All notifications](https://www.figma.com/design/9ANM41f3QwNjt27Sl08i8O/Documentation?node-id=4187-3683) on the Documentation file's **Notifications** page (`4187:3492`); the drawer and banner are frames 02 and 13 on the same page (`4187:3531`, `4187:3607`), the card states frame 07 (`4187:3759`); every frame in `../notifications/flows.md`
 - **URL:** `/?p=notifications-list`
 - **Status:** verified. Built in step 3 of `docs/notifications/00-plan.md` §8, with the shell surfaces of step 2 (the bell, the drawer, the banner) that every shelled screen now carries.
 

@@ -151,7 +151,7 @@ About 20 minutes. Format per step: **Do** (the click), **See** (what the audienc
 | `?p=notifications-preferences` | preset, matrix, quiet hours, out-of-office cover |
 | Sandbox › Simulate event | a Critical bounce, a reminder, a reassignment, a cover start (no remount: a draft survives) |
 | Sandbox › Viewing as | GC project manager (Sarah) · GC project engineer (Alex) · Subcontractor (guest) (Dave) |
-| Figma | Documentation file › **Notifications** page (`4187:3492`): 01 drawer · 02 banner · 03 card states · 04 full page · 05 preferences · 06 Change severity |
+| Figma | Documentation file › **Notifications** page (`4187:3492`): 28 annotated frames in six levels and eight flow charts; the list is in `flows.md` |
 | Verification | `yarn verify`; `yarn shot notifications-list`; `node scripts/demo-notifications-walkthrough.mjs <port> <out-dir>` (every step of §6 as written, 80 checks); `scripts/interact-notifications-{drawer,list,prefs}.mjs` (32, 16 and 16 checks); `scripts/smoke-notifications-data.mjs` |
 
 Useful URL switches: `?theme=dark`, `?latency=slow|fail|fail-once`, `?chrome=0`.

@@ -1,7 +1,7 @@
 # Notifications › Preferences (`notifications-preferences`)
 
 - **Date:** 2026-10-26
-- **Figma:** [05 · Notifications › Preferences](https://www.figma.com/design/9ANM41f3QwNjt27Sl08i8O/Documentation?node-id=4187-3760) and [06 · Change severity](https://www.figma.com/design/9ANM41f3QwNjt27Sl08i8O/Documentation?node-id=4187-3761) on the Documentation file's **Notifications** page (`4187:3492`)
+- **Figma:** [22 · Notifications › Preferences](https://www.figma.com/design/9ANM41f3QwNjt27Sl08i8O/Documentation?node-id=4187-3760) and [11 · Change severity](https://www.figma.com/design/9ANM41f3QwNjt27Sl08i8O/Documentation?node-id=4187-3764) on the Documentation file's **Notifications** page (`4187:3492`)
 - **URL:** `/?p=notifications-preferences`
 - **Status:** verified. Built in step 4 of `docs/notifications/00-plan.md` §8 together with the Critical override modal (`SeverityModal`, reachable from any card's More menu).
 
