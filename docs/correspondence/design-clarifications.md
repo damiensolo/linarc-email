@@ -1,6 +1,6 @@
 # Email: design clarifications for developers
 
-Answers to the design team's review questions on the Email prototype. One section per question: the answer, the rule to build, and where to see it. Answered: 9 of 11.
+Answers to the design team's review questions on the Email prototype. One section per question: the answer, the rule to build, and where to see it. Answered: 10 of 11.
 
 | # | Question | Answer | Decision |
 |---|---|---|---|
@@ -13,6 +13,7 @@ Answers to the design team's review questions on the Email prototype. One sectio
 | 7 | What is the Phase 1 picker with Linarc Drive only? | *Choose from Linarc Drive*: one list of the drive's files, no drive checkboxes or groups, its own empty state. | D-88 |
 | 9 | What replaces *Mark resolved* once a thread is resolved, and which buttons stay? | *Reopen* takes its place. Owner, Follow up and the rest stay; Send reminder goes. The reply box stays. | D-89 |
 | 10 | What are the List table's final columns? | Subject, Linked record, Files, From, Owner, Status, Response due, Follow up, Delivery, Last activity, Cost impact, then the row action. Letter is Phase 2. | D-90 |
+| 11 | What are the dark-theme colours for the chips, the Overdue count and the shaded message? | The same variables in Dark mode. Amber text changes to yellow/400 to pass contrast; the Overdue count's colour class is fixed. | D-91 |
 
 Code paths are under `src/modules/correspondence/` unless they start with `src/`. Frame numbers are on the [Email page](https://www.figma.com/design/9ANM41f3QwNjt27Sl08i8O/Documentation?node-id=4084-9896) of the Documentation file. The demo clock is Friday 16 October 2026.
 
@@ -300,3 +301,40 @@ The tab has no actions. *Update contact and resend* stays on the failed message;
 - Figma: [01, the table at scroll 0](https://www.figma.com/design/9ANM41f3QwNjt27Sl08i8O/Documentation?node-id=4090-93), [01b, scrolled right](https://www.figma.com/design/9ANM41f3QwNjt27Sl08i8O/Documentation?node-id=5914-13534).
 
 **Fixed in Figma:** the column layers are renamed `Col/<header>` and put in code order at code widths. Letter and an empty leftover column are gone, Follow up is added, and Response due shows "—" as text, not a grey chip.
+
+---
+
+## 11. Dark theme colours
+
+**Asked:** give dark-theme colours for the status chips, the Overdue count and the shaded incoming message. Every frame was light.
+
+**Answer:** use the same variables; their Dark mode gives the colours. Only one value was wrong: amber text. Dark-mode contrast, measured over the dark container #131313 (WCAG AA needs 4.5:1 for the 12px chip label):
+
+| Element | Fill variable → Dark | Text variable → Dark | Contrast |
+|---|---|---|---|
+| Needs action (amber) | surface/warning/low-subtle → yellow-alpha/200 | text/warning/low → **yellow/400** (was yellow/600) | 7.8:1 (was 4.1) |
+| Overdue, Delivery failed (red) | surface/error/subtle → red-alpha/200 | text/error/default → red/400 | 5.4:1 |
+| Resolved (green) | surface/success/subtle → green-alpha/200 | text/success/default → green/400 | 7.6:1 |
+| Waiting on them (grey) | surface/warning/neutral-subtle → white-alpha/100 | text/warning/neutral → zinc/400 | 5.5:1 |
+| Due today (orange) | surface/warning/medium-subtle → orange-alpha/200 | text/warning/medium → orange/400 | 6.1:1 |
+| Overdue count (Views) | surface/error/subtle | text/error/default | 5.1:1 |
+| Shaded message | surface/primary/muted → slate/800 #282e38 | text/default → zinc/50 | 13.1:1 |
+
+**Rule**
+
+- Build with the variables, never a hex colour, and the theme follows. Chips are StatusChip `fillStyle="outline"` (Figma Style=Subtle).
+- The Overdue count's text class is `text-text-error`. `text-text-error-default` matches no class, so the number showed white.
+- Light mode is unchanged.
+
+**See it**
+
+- `?p=correspondence-list&theme=dark#reading` (chips, Overdue count) and `?p=correspondence-thread&theme=dark#THR-1042`.
+- Code: library `tokens/src/mapped/Dark.json` → `src/styles/tokens.css` (P-072); `src/candidates/ViewsPane/ViewsPane.vue` (`countClass`).
+- Figma: variables in the design system file (`mapped`, Dark). Dark frames: [44, list table](https://www.figma.com/design/9ANM41f3QwNjt27Sl08i8O/Documentation?node-id=5923-13902), [45, reading pane](https://www.figma.com/design/9ANM41f3QwNjt27Sl08i8O/Documentation?node-id=5923-14017), [46, shaded message](https://www.figma.com/design/9ANM41f3QwNjt27Sl08i8O/Documentation?node-id=5923-14227).
+
+**Not built:** the design system library is not published yet, so the Documentation file still shows the old amber until it is.
+
+**Still failing contrast** (proposals, not changed):
+
+- The AI chip, which is Phase 2: in Dark, miscellaneous/fills/violet is violet/200, a light pastel by design, under violet/500 text, 3.05:1. It needs its own pair (for example violet/900 fill with violet/300 text, 5.9:1), because the fill is shared with other components.
+- Three chips fail in light mode: amber 2.64:1, orange 3.11:1, red 3.95:1.

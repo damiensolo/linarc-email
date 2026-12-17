@@ -120,7 +120,7 @@ export default {
     },
     /** The count is muted text; an `error` tone with a count (Overdue) gets the error tint, as status.js reads it. */
     countClass(it, selected) {
-      if (it.tone === 'error' && it.count > 0) return 'rounded-radius-round bg-surface-error-subtle px-space-8 font-bold text-text-error-default';
+      if (it.tone === 'error' && it.count > 0) return 'rounded-radius-round bg-surface-error-subtle px-space-8 font-bold text-text-error';
       return selected ? 'font-bold text-text-primary-default' : 'text-text-subtle';
     },
   },

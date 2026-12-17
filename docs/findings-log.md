@@ -542,3 +542,12 @@ Why it mattered: the docs promise "delivery per recipient", yet the only per-rec
 How it was caught: the design team's question, not a script. The scripts clicked the tab and looked for one event label each.
 What changed: `deliverySummary` (`view.js`) and the *Last message* block in `DeliveryList` (D-83); assertions on the block in the thread and triage scripts; app-map frames 32 to 34 with a hotspot from 02; the IA node on the Email Flows board.
 Case study: Y: a tab that is one click away still needs its own frame, or nobody reviews it; and drawing it is when the gap between the log we kept and the question the user asks shows up.
+
+## F-057 · 2026-12-14 · Dark mode was never reviewed: the amber chip failed contrast and the Overdue count was white
+
+What happened: the design review asked for dark colours for the status chips, the Overdue count and the shaded message. Measured against the dark backgrounds, every variable had a Dark value except one: `text/warning/low` (and `icon/warning/low`) stayed yellow/600 #ca8a04, 4.07:1 on surface/container, 3.83:1 on the page and 2.96:1 on a selected row, under WCAG AA's 4.5:1. The Overdue count in the Views pane used `text-text-error-default`, a class that matches nothing (the Tailwind key is `text-text-error`), so its number took the inherited white in dark and black in light; Figma drew it red.
+Why it mattered: *Needs action* is the most common chip on the Email screen. Every app-map frame is light, so nobody had looked.
+How it was caught: the design team's question; then computed colours read from the running prototype in `?theme=dark`, and WCAG ratios worked out over each background.
+What changed: Figma `mapped` Dark values for `text/warning/low` and `icon/warning/low` → yellow/400 (7.35 to 7.81:1), mirrored in the library's `Dark.json` and `tokens.css` (P-072); the ViewsPane class fixed; dark-mode frames 44 to 46 (D-91). Still open: the AI chip (3.05:1 in Dark, 3.86:1 in Light) and three light chips (amber 2.64, orange 3.11, red 3.95:1).
+Case study: Y: a theme that is never drawn is never reviewed; and `yarn check` does not catch a colour class with a wrong name, because it is a valid-looking class that simply resolves to nothing.
+
