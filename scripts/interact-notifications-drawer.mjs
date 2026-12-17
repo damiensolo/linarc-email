@@ -152,7 +152,7 @@ try {
   const burger = await page.evaluate(() => { const b = [...document.querySelectorAll('header button')].find((x) => x.offsetParent && /menu/i.test(`${x.getAttribute('aria-label') || ''} ${x.textContent}`)); if (!b) return false; b.click(); return true; });
   await sleep(600);
   check(burger, 'hamburger opened at 390');
-  await clickText('Notifications', 'button, li, span, div');
+  await page.evaluate(() => [...document.querySelectorAll('[role="button"]')].find((b) => /^Notifications( ·|$)/.test(b.textContent.trim())).click()); // the row carries its count (D-92)
   await sleep(900);
   check(await drawerOpen(), 'drawer opens at 390 from the overflow menu');
   await page.screenshot({ path: `${out}/drawer-390-dark.png` });

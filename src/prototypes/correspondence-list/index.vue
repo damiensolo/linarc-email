@@ -288,7 +288,7 @@ export default {
         (signal) =>
           mockRequest(
             () => ({
-              inbox: emailRows(visibleThreads(this.role).filter((t) => inScope(t.projectId)), this.$moment, this.role).sort((x, y) => y.lastActivityAt.localeCompare(x.lastActivityAt)),
+              inbox: emailRows(visibleThreads(this.role).filter((t) => inScope(t.projectId)), this.$moment, this.role).sort((x, y) => (this.scope === ALL_PROJECTS ? y.lastActivityAt.localeCompare(x.lastActivityAt) : 0)), // projects mixed: latest first
               deleted: emailRows(deletedThreads(this.role).filter((t) => inScope(t.projectId)), this.$moment, this.role),
               drafts: draftRows(listDrafts(this.role), this.$moment),
             }),

@@ -169,7 +169,7 @@ import { createLoad } from '~/candidates/LoadRegion/createLoad';
 import { mockRequest } from '~/modules/mock/request';
 import { currentRoute, go } from '~/modules/app/router';
 import { accountWithSettings, overflowWithSettings, onAccountClick } from '~/modules/sandbox';
-import { PROJECT, LINKS, TODAY, dayOf, getLink, getThread, getRecord, getPerson, getFile, replyFromLink, acknowledgeFromLink, recordFileOpened, inboundSandbox, addWorkingDays } from '~/modules/correspondence/data';
+import { PROJECT, LINKS, TODAY, dayOf, getLink, getThread, getRecord, getPerson, findPersonByEmail, getFile, replyFromLink, acknowledgeFromLink, recordFileOpened, inboundSandbox, addWorkingDays } from '~/modules/correspondence/data';
 import { fileView } from '~/modules/correspondence/view';
 import { fileViewing, saveFile } from '~/modules/correspondence/fileViewing';
 import SheetSvg from '~/modules/correspondence/components/SheetSvg.vue';
@@ -209,7 +209,8 @@ export default {
   },
   computed: {
     account() {
-      return accountWithSettings({ announcement: false, message: false, chatSupport: false, help: true, notifications: false, profile: true });
+      const person = this.link ? findPersonByEmail(this.link.recipient.email) : null; // photo when we know them, else the glyph
+      return { ...accountWithSettings({ announcement: false, message: false, chatSupport: false, help: true, notifications: false, profile: true }), profileAvatarSrc: (person && person.avatarUrl) || '' };
     },
     overflow() {
       return overflowWithSettings();

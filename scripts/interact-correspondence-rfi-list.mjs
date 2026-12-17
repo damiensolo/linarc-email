@@ -70,8 +70,8 @@ try {
   await sleep(900);
   check((await slug()) === 'correspondence-rfi-list', `back → ${await slug()}`);
 
-  // 3. The rail: from the Email screen, RFIs › All RFIs lands on the log.
-  await page.goto(`http://localhost:${port}/?p=correspondence-list&theme=light`, { waitUntil: 'networkidle0' });
+  // 3. The rail: from a drawing (Email has no Project tools since D-92), RFIs › All RFIs lands on the log.
+  await page.goto(`http://localhost:${port}/?p=correspondence-context-dwg&theme=light`, { waitUntil: 'networkidle0' });
   await sleep(500);
   await page.evaluate(() => { const t = [...document.querySelectorAll('header *')].find((e) => e.offsetParent && e.children.length === 0 && e.textContent.trim() === 'RFIs'); t.click(); });
   await sleep(900);

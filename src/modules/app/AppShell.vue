@@ -180,7 +180,7 @@ import { unreadEmailCount, emailSections, chatSections } from './communication';
 import CommunicationPanel from './CommunicationPanel.vue';
 import { accountWithSettings, overflowWithSettings, onAccountClick } from '~/modules/sandbox';
 import { session, setBookmark } from '~/modules/session';
-import { currentRole, getRecord, getThread, recordLabel } from '~/modules/correspondence/data';
+import { currentRole, getPerson, getRecord, getThread, recordLabel } from '~/modules/correspondence/data';
 import ComposePanel from '~/modules/correspondence/components/ComposePanel.vue';
 import { chatBadgeFor, getConversation } from '~/modules/chat/data';
 import { countsFor } from '~/modules/notifications/data';
@@ -304,6 +304,8 @@ export default {
       const base = accountWithSettings({ email: true, announcement: false, message: true, chatSupport: false, help: true, notifications: true, profile: true });
       return {
         ...base,
+        // The viewer's photo, not the glyph: a realistic header, and a blue circle no longer competes with the counts.
+        profileAvatarSrc: (getPerson(this.role.personId) || {}).avatarUrl || '',
         order: ['email', 'message', 'notifications'],
         emailBadge: { count: email || undefined, status: 'indeterminate' },
         messageBadge: { count: chat || undefined, status: 'indeterminate' },
