@@ -551,3 +551,10 @@ How it was caught: the design team's question; then computed colours read from t
 What changed: Figma `mapped` Dark values for `text/warning/low` and `icon/warning/low` → yellow/400 (7.35 to 7.81:1), mirrored in the library's `Dark.json` and `tokens.css` (P-072); the ViewsPane class fixed; dark-mode frames 44 to 46 (D-91). Still open: the AI chip (3.05:1 in Dark, 3.86:1 in Light) and three light chips (amber 2.64, orange 3.11, red 3.95:1).
 Case study: Y: a theme that is never drawn is never reviewed; and `yarn check` does not catch a colour class with a wrong name, because it is a valid-looking class that simply resolves to nothing.
 
+## F-058 · 2026-12-17 · My team showed a Confidential item to someone not on the thread
+
+What happened: `teamItems()` listed each teammate's items by that teammate's access and never checked the viewer's, so the project engineer saw the project manager's bounce on the Confidential SUB-088 thread, and could have seen its cost. Separately, a resolved *Delivery failed* card still offered *Update contact and resend* and warned that the response couldn't arrive.
+Why it mattered: `spec.md` §3 limits Confidential items to participants and project managers.
+How it was caught: writing the app-map notes and checking each one against the code. The scripts only opened My team as the project manager, who may see everything.
+What changed: `src/modules/notifications/data/items.js` (My team filters by the viewer and hides cost from roles without it; a resolved bounce says *Open thread*, no warning); one new check in each of `interact-notifications-list.mjs` and `demo-notifications-walkthrough.mjs`. The app map already drew both correctly.
+Case study: Y: test a shared list as the person with the least access, not the most.

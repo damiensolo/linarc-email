@@ -152,7 +152,8 @@ function threadItems(thread) {
       ...common,
       title: `Delivery failed: ${name(m.recipients[0] && m.recipients[0].personId) || m.bounce.email} didn't receive "${short(thread.subject)}"`,
       detail: `${m.bounce.email}: ${m.bounce.reason}`,
-      impact: thread.responseDueAt ? `The response due ${fmtDay(thread.responseDueAt)} can't arrive until it is resent` : 'The message never arrived',
+      // Once resent, nothing is at risk and nothing is left to fix: the card only opens the thread.
+      impact: resolved ? '' : thread.responseDueAt ? `The response due ${fmtDay(thread.responseDueAt)} can't arrive until it is resent` : 'The message never arrived',
       responsibleId: m.senderId,
       requesterId: null,
       createdAt: m.sentAt,
@@ -160,7 +161,7 @@ function threadItems(thread) {
       open: !resolved,
       resolvedAt: fixRow ? fixRow.at : null,
       resolvedById: fixRow ? fixRow.actorId : null,
-      action: { label: EVENT_RULES.thread_delivery_failed.action, screen: 'thread', id: thread.id },
+      action: { label: resolved ? 'Open thread' : EVENT_RULES.thread_delivery_failed.action, screen: 'thread', id: thread.id },
       history: [
         ...thread.audit.filter((a) => a.event === 'SMTP_BOUNCED' && a.at >= m.sentAt).slice(0, 1).map((a) => ({ id: a.id, at: a.at, event: 'ITEM_CREATED', actorId: a.actorId || null, actorName: a.actorName, detail: a.detail })),
         ...(fixRow ? [{ id: `${fixRow.id}-h`, at: fixRow.at, event: 'ITEM_RESOLVED', actorId: fixRow.actorId, detail: fixRow.detail }] : []),
@@ -444,7 +445,10 @@ export function countsFor(role) {
   };
 }
 
-/** Team scope (full page): the open obligations of every internal person, per person (internal roles only). */
+/**
+ * Team scope (full page): the open obligations of every internal person, per person (internal roles only). Only what the
+ * viewer may see: a Confidential thread the viewer isn't on is left out, and cost follows the viewer's role (spec §3).
+ */
 export function teamItems(role) {
   if (!role.internal) return [];
   const people = [...new Set([...ROLES.filter((r) => r.internal).map((r) => r.personId), FALLBACK.ownerId])];
@@ -452,7 +456,9 @@ export function teamItems(role) {
     .filter((id) => id !== role.personId)
     .map((personId) => {
       const r = roleOfPerson(personId) || { id: 'team', personId, internal: true, canSeeCost: false };
-      const items = itemsFor(r).filter((it) => it.open && it.workStatus !== 'none');
+      const items = itemsFor(r)
+        .filter((it) => it.open && it.workStatus !== 'none' && visibleTo(it, role))
+        .map((it) => (role.canSeeCost ? it : { ...it, costImpact: null }));
       return { personId, name: name(personId), items: sortItems(items), needsAction: items.filter((it) => it.workStatus === 'needs_action').length, waiting: items.filter((it) => it.workStatus === 'waiting').length };
     });
 }

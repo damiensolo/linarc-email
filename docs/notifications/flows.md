@@ -25,8 +25,3 @@ Each frame has a number, a title, the component or route it is built with, numbe
 6. **Raise and lower severity.** Mark as critical needs a reason. Only the project manager can change it back: outcome, reason, a review date for Accepted risk. Owner, due date and history stay.
 7. **Out of office cover.** Who and when → the preview splits covered and not covered → Start cover → in both lists → ends on the date or with End cover.
 8. **What a card can say.** Five independent values: `severity`, `workStatus`, `timing`, `engagement`, `presentation` (`status-model.md`).
-
-## Where the prototype differs from the map
-
-- **My team can show a Confidential item to someone who is not on it.** The map and `spec.md` §3 leave it out; `teamItems()` (`src/modules/notifications/data/items.js`) filters by the teammate's access, not the viewer's, so Alex sees Sarah's SUB-088 bounce.
-- **A resolved *Delivery failed* card** still offers *Update contact and resend* and says the response can't arrive. The map draws *Open thread* without that line (frames 07, 17).

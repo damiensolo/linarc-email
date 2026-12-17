@@ -95,6 +95,12 @@ try {
   await sleep(400);
   check((await page.evaluate(() => (document.querySelector('[aria-label^="Notifications:"]') || {}).getAttribute?.('aria-label') || '')).startsWith('Notifications: 3 need action'), 'acknowledging left the bell count as it was');
 
+  // 4b. The PE's team scope leaves out the PM's item on a Confidential thread the PE isn't on (spec §3).
+  await setRole('GC project engineer');
+  await clickSegment('Scope', 'My team');
+  check(await has('Sarah Jenkins') && await has('Review RFI-139') && !(await has('SUB-088')), `PE Team scope hides the Confidential thread's item: ${await summary()}`);
+  await page.screenshot({ path: `${out}/list-pe-team.png` });
+
   // 5. The guest: no scope switch, one Waiting item.
   await setRole('Subcontractor (guest)');
   check(!(await has('My team')), 'guest has no scope switch');

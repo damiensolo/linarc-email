@@ -257,6 +257,7 @@ try {
   await clickText('All');
   const resolved = await cardText('Delivery failed: Kenji');
   check(resolved.includes('Resolved by Alex Morgan'), `B12 All: resolved (${resolved.split('\n').slice(0, 2).join(' | ')})`);
+  check(resolved.includes('Open thread') && !resolved.includes('Update contact and resend') && !resolved.includes("can't arrive"), 'B12 the resolved card only opens the thread: no resend, no warning');
   await clickIn('Delivery failed: Kenji', 'More');
   await clickText('View history', '[role="menuitem"]');
   await sleep(300);
