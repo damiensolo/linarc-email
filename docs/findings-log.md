@@ -601,3 +601,10 @@ Tags: tokens | css
 What happened: the chat composer (MessageComposer) had a black outline. It used `border-border-default`, which reads like the ordinary border but resolves to `--border-default: #18181b` in light mode. The same variable was bound on the composer in the Figma Chat frames. The linter passes it because it is a real token, and CLAUDE.md's token table listed it as the example border class.
 What worked: a field's outline is `border-border-input` (`--border-input-default`, #e5e7eb), with `focus-within:border-border-info` on focus, the same pair InputV2 uses. Containers and hairlines are `border-border-subtle`.
 Rule: a new control that takes text copies InputV2's border classes; never `border-border-default` for a field or a container. The CLAUDE.md table now says so.
+
+## F-066 · 2026-12-18 · A dropdown sized from its field once goes stale when the window resizes
+
+Tags: candidates | layout
+What happened: RecipientField's suggestion list takes the field's width (`boxWidth`), but the width was read only on focus and on input. With the list open, resizing the window from 1440 to 1100 px left the list 955 px wide over a 615 px field.
+What worked: a ResizeObserver on the field box (set up in `mounted`, disconnected in `beforeDestroy`) updates the width whenever the field changes size. Measured with the list open: 955 → 615 → 955 px, left edge fixed.
+Rule: a popup that copies an element's size observes that element; reading it on an event is not enough.
