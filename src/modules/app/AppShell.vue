@@ -148,6 +148,7 @@
     <CommunicationPanel
       :open="ui.panel === 'chat'"
       title="Chat"
+      layout="conversation"
       :source="chatSource"
       empty-text="No conversations yet."
       @close="closePanel"

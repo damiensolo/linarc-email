@@ -570,3 +570,34 @@ Also: `history.replaceState(null, …)` in App.vue and the Email screen wiped th
 What happened: the Overdue count is a tinted pill with 8px padding each side, inside a row that already has 12px right padding, so its digit ended 8px left of every plain count, chosen row or not.
 What changed: the pill's padding now extends into the row's right padding, so the digits line up at the right edge in every state. In code, `-mr-space-8` on the error-tone count plus `tabular-nums` on all counts (`src/candidates/ViewsPane/ViewsPane.vue`). In Figma, the Overdue row's right padding is space-4 (12 − 8) in the ViewsPane candidate (DS file, bound to `spacing/space-4`) and in the hand-built panes of Email app-map frames 05–09, 11, 12, 24, 43 and 45.
 Rule: a tinted count's padding goes into the row's padding, never on top of it, so plain and tinted counts share one right edge.
+
+## F-061 · 2026-12-18 · Reading a screen recording with no ffmpeg on the machine
+
+What happened: the Chat redesign started from a recording of the platform's Collaboration screen (`docs/chat/current-state.md`). The machine has no ffmpeg, so there was no direct way to get frames out of the .mp4.
+What worked: headless Edge through the repo's puppeteer-core. A page with one `<video>` element, set `currentTime`, wait for `seeked` and two animation frames, then `page.screenshot`. One frame every 4 seconds for a first pass (29 frames for 113 seconds), then 1.5 seconds apart where a menu was open. Drawing the video to a canvas fails on `file://` (the canvas is tainted); a screenshot of the page doesn't.
+Rule: sample wide first, then close in on the moments a menu or modal is open; keep the frames that carry a finding in the module's `reference/` folder and leave out any that show the person's own files (the system file dialog).
+
+## F-062 · 2026-12-18 · The library's EmojiPicker is a modal with its own colours
+
+What happened: Chat's plan put the library `EmojiPicker` in a Popover for reactions and the composer. It is a legacy component that opens as a modal over the page, with hard-coded colours and no dark theme.
+What worked: a small candidate, `EmojiMenu`, that shows six common emoji and the full list behind *More emoji*, placed by a Popover. It reuses the library's `AllEmojiList` data (`emojiList()`, `emojiBySearch()`), so the set is the same.
+Rule: before a plan names a library component for a new place, open it in Storybook. "It exists" is not "it fits": check how it opens (modal, popover, inline) and whether it uses tokens.
+
+## F-063 · 2026-12-18 · A compact TextEditorV2 is a different component, not a mode
+
+What happened: the plan extended TextEditorV2 with a `compact` mode for the chat composer (no border, toolbar hidden, grows from one line, Enter sends, `@` and `#` lists). Each of those goes against how the editor is built: its toolbar and border are its layout, and Enter belongs to ProseMirror.
+What worked: `MessageComposer` owns a plain textarea that grows to eight lines and writes simple marks (`**bold**`, `_italic_`, `- item`, links), which `ChatMessage/format.js` renders. A message stays text, which is also what search, previews and notifications want.
+Rule: when an extension needs more than two or three props that each switch off part of the component, it is a new component. Say so in the plan instead of forcing the extension.
+
+## F-064 · 2026-12-18 · ModalV2's body goes in the `modal-body` slot, and a fixed panel has no offsetParent
+
+What happened: two things cost a test run each while building Chat. (1) Content placed as ModalV2's default slot is not rendered; the modal shows its placeholder text. The body slot is named `modal-body`. (2) An interaction script that filters visible elements with `offsetParent` sees nothing inside a SlideOverPanel or a modal, because `position: fixed` elements (and `body`) have no offsetParent.
+What worked: `<template #modal-body>`; and `getClientRects().length` as the visibility test in scripts.
+Rule: open a new modal once in the browser before writing its test. In scripts, test visibility with `getClientRects()`, and put `&chrome=0` before the hash, not after it. SplitPane, for the record, sizes its end pane; a layout whose fixed pane is at the start (Chat's list) uses plain flex.
+
+## F-065 · 2026-12-18 · `border/default` is near black: a field outlined with it looks like a black box
+
+Tags: tokens | css
+What happened: the chat composer (MessageComposer) had a black outline. It used `border-border-default`, which reads like the ordinary border but resolves to `--border-default: #18181b` in light mode. The same variable was bound on the composer in the Figma Chat frames. The linter passes it because it is a real token, and CLAUDE.md's token table listed it as the example border class.
+What worked: a field's outline is `border-border-input` (`--border-input-default`, #e5e7eb), with `focus-within:border-border-info` on focus, the same pair InputV2 uses. Containers and hairlines are `border-border-subtle`.
+Rule: a new control that takes text copies InputV2's border classes; never `border-border-default` for a field or a container. The CLAUDE.md table now says so.

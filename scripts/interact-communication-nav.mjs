@@ -89,7 +89,7 @@ try {
   await row('Kenji answered by email');
   check(url().includes('chat-home#chat-rfi-142') && (await selected()) === 'Chat', '7 a chat opens its conversation');
   check(/\(2 unread\)/.test(await label('Message')), `7 reading it lowers Chat (${await label('Message')})`);
-  await page.type('form input', 'On it.');
+  await page.type('form textarea', 'On it.');
   await page.keyboard.press('Enter');
   await sleep(400);
   check((await text()).includes('On it.'), '7 a message is sent');

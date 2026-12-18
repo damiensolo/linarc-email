@@ -2,7 +2,7 @@
 import { visibleThreads, isUnreadFor, recordLabel } from '~/modules/correspondence/data';
 import { emailRows } from '~/modules/correspondence/emailColumns';
 import { conversationsFor } from '~/modules/chat/data';
-import { getPerson, dayOf, TODAY } from '~/modules/correspondence/data';
+import { listItem } from '~/modules/chat/view';
 import { otherProjectLabel } from './scope';
 
 const RECENT = 5;
@@ -31,20 +31,7 @@ export function emailSections(role, moment, recordId) {
   return sectionsOf(rows, recordId);
 }
 
-/** A conversation as a list row: its name, who wrote last and what. */
-export function chatItem(c, role, moment) {
-  const at = moment(c.last.sentAt);
-  const who = c.last.senderId === role.personId ? 'You' : ((getPerson(c.last.senderId) || {}).name || '').split(' ')[0];
-  return {
-    id: c.id,
-    from: c.title,
-    time: dayOf(c.last.sentAt) === dayOf(TODAY) ? at.format('HH:mm') : at.format('D MMM'),
-    subject: `${who}: ${c.last.text}`,
-    snippet: withProject(c.kind === 'direct' ? 'Direct message' : c.kind === 'record' ? 'Record conversation' : 'Project channel', c.projectId),
-    hasAttachments: false,
-    unread: c.unread > 0,
-    recordIds: c.recordId ? [c.recordId] : [],
-  };
-}
+/** The Chat panel's rows are the Chat list's (docs/chat/screens.md §3): one row design wherever a conversation is listed. */
+export const chatItem = (c, role, moment) => listItem(c, role, moment);
 
-export const chatSections = (role, moment, recordId) => sectionsOf(conversationsFor(role).map((c) => chatItem(c, role, moment)), recordId);
+export const chatSections = (role, moment, recordId) => sectionsOf(conversationsFor(role).filter((c) => c.messages.length).map((c) => chatItem(c, role, moment)), recordId);

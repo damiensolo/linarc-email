@@ -31,7 +31,11 @@
 
     <template #header-actions>
       <!-- The workflow move by the step in hand (Figma tab bar 1420:26174, moved to the title bar, D-50): the RFI's main call to action. -->
-      <div v-if="moves.length" class="flex flex-wrap items-center gap-space-8">
+      <div v-if="record" class="flex flex-wrap items-center gap-space-8">
+        <!-- The record's chat (docs/chat/spec.md §6): the quick, informal talk about this RFI, beside the formal Q&A -->
+        <Button :label="chatLabel" color-scheme="secondary" variant="outline" size="medium" @onClick="chatOpen = true">
+          <template #leftIcon><MessageSquare :size="16" :stroke-width="1.75" /></template>
+        </Button>
         <Button v-for="m in moves" :key="m.kind" :label="m.label" :color-scheme="m.scheme" :variant="m.variant" size="medium" :is-disabled="write.status === 'loading'" @onClick="moving = m.kind" />
       </div>
     </template>
@@ -60,6 +64,7 @@
               :busy="write.status === 'loading'"
               @add="postStep"
               @open-message="openMessage"
+              @open-chat="openChat"
               @email-step="emailStep"
               @open-files="openFiles"
               @download-file="downloadFile"
@@ -123,11 +128,19 @@
       </LoadRegion>
 
       <ComposePanel v-if="record" :open="composing" :role="role" :record-id="record.id" :prefill="composePrefill" :busy="write.status === 'loading'" @close="composing = false" @sent="onSent" />
+      <SlideOverPanel v-if="chat" :open="chatOpen" :title="`${record ? record.code : ''} chat`" size="md" flush @close="chatOpen = false">
+        <ChatConversation ref="chat" :conversation="chat" :role="role" :highlight-id="chatHighlightId" :can-promote="false" compact @open-thread="openChatInFull" @open-record="openRecord" @add-to-qa="adding = { chat: true, entry: chatEntry($event) }" />
+        <template #footer>
+          <span class="font-label text-fontsize-12 leading-lineheight-16 text-text-subtle">{{ chatFootnote }}</span>
+          <Button v-if="!chat.pending" label="Open in Chat" color-scheme="secondary" variant="text" size="small" @onClick="openChatInFull()" />
+        </template>
+      </SlideOverPanel>
       <AddToQaPanel
         :open="!!adding"
         :record="record"
         :message="adding && adding.entry"
         :ball-in-court-id="ballInCourtId"
+        :source="adding && adding.chat ? 'chat' : 'email'"
         :busy="write.status === 'loading'"
         @close="stopQa"
         @add="addQa"
@@ -165,6 +178,7 @@ import TabNavigation from '@/componentsV2/TabNavigation/TabNavigation.vue';
 import SelectV2 from '@/componentsV2/SelectV2/SelectV2.vue';
 import LoadRegion from '~/candidates/LoadRegion/LoadRegion.vue';
 import Skeleton from '~/candidates/Skeleton/Skeleton.vue';
+import SlideOverPanel from '~/candidates/SlideOverPanel/SlideOverPanel.vue';
 import ThreadStream from '~/candidates/ThreadStream/ThreadStream.vue';
 import FileViewer from '~/candidates/FileViewer/FileViewer.vue';
 import { createLoad } from '~/candidates/LoadRegion/createLoad';
@@ -178,6 +192,10 @@ import {
   addToQa, postQaStep, routeRfi, approveRfi, reviseRfi, rejectRfi, closeRfi, setWatchers, RECORD_SCREEN,
 } from '~/modules/correspondence/data';
 import { eventsSandbox } from '~/modules/notifications/data';
+import ChatConversation from '~/modules/chat/components/ChatConversation.vue';
+import { recordConversation, addChatToQa } from '~/modules/chat/data';
+import { senderView, membersLine } from '~/modules/chat/view';
+import { MessageSquare } from '@development/linarc-icons';
 import { threadEntries, closedReplyText } from '~/modules/correspondence/view';
 import Composer from '~/modules/correspondence/components/Composer.vue';
 import ComposePanel from '~/modules/correspondence/components/ComposePanel.vue';
@@ -201,7 +219,7 @@ export default {
     inbound: inboundSandbox,
     events: eventsSandbox,
   },
-  components: { AppShell, Button, Chip, StatusChip, HeaderToolIcon, TabNavigation, SelectV2, LoadRegion, Skeleton, ThreadStream, FileViewer, Composer, ComposePanel, AddToQaPanel, RouteModal, RfiDetails, RfiQa, RfiWorkflow, RfiActivity },
+  components: { AppShell, Button, Chip, StatusChip, HeaderToolIcon, TabNavigation, SelectV2, LoadRegion, Skeleton, ThreadStream, FileViewer, Composer, SlideOverPanel, ChatConversation, MessageSquare, ComposePanel, AddToQaPanel, RouteModal, RfiDetails, RfiQa, RfiWorkflow, RfiActivity },
   mixins: [fileViewing],
   data() {
     // The hash is `RFI-142` or `RFI-142/workflow`: a notification card's action names the tab to open (docs/notifications/
@@ -214,6 +232,9 @@ export default {
       record: null,
       threads: [],
       tab: ['details', 'qa', 'workflow', 'email'].includes(section) ? section : 'details',
+      // `RFI-142/chat` opens the record's chat over the page
+      chatOpen: section === 'chat',
+      chatHighlightId: '',
       side: 'activity',
       composing: false,
       composePrefill: null,
@@ -228,6 +249,16 @@ export default {
     };
   },
   computed: {
+    /** The record's conversation as this role sees it; one that nobody has written in yet starts on the first message. */
+    chat() {
+      return this.record ? recordConversation(this.record.id, this.role) : null;
+    },
+    chatLabel() {
+      return this.chat && this.chat.unread ? `Chat (${this.chat.unread})` : 'Chat';
+    },
+    chatFootnote() {
+      return this.chat.pending ? 'Chat is informal. Answers that count go in the Q&A.' : membersLine(this.chat);
+    },
     status() {
       return RFI_STATUS[this.record.status];
     },
@@ -391,8 +422,31 @@ export default {
       this.adding = null;
       this.highlightId = '';
     },
+    /** A chat message in the shape the Add to Q&A panel reads. */
+    chatEntry(m) {
+      return { id: m.id, body: m.text, attachments: m.files, sender: { ...senderView(m.senderId), id: m.senderId } };
+    },
+    /** *From chat · View message* on a Q&A step: the record's chat, on the message. */
+    openChat({ messageId }) {
+      this.chatHighlightId = messageId;
+      this.chatOpen = true;
+    },
+    openChatInFull(messageId) {
+      go('chat', [this.chat.id, messageId].filter(Boolean).join('/'));
+    },
     addQa({ kind, body, attachments }) {
       const { threadId, entry } = this.adding;
+      if (this.adding.chat) {
+        this.writeThen(
+          () => addChatToQa(this.record.id, { conversationId: this.chat.id, messageId: entry.id, actorId: this.role.personId, authorId: entry.sender.id, kind, body, attachments }),
+          (n) => {
+            this.stopQa();
+            this.chatOpen = false;
+            this.notice = { text: `${entry.sender.name}'s chat message is Step ${n} of the Q&A.`, tab: 'qa', tabLabel: 'Open Q&A' };
+          },
+        );
+        return;
+      }
       this.writeThen(
         () => addToQa(this.record.id, { threadId, messageId: entry.id, actorId: this.role.personId, authorId: entry.sender.id, kind, body, attachments }),
         (n) => {

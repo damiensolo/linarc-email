@@ -7,7 +7,7 @@
   <SlideOverPanel :open="open" title="Add to Q&A" :badge="record ? record.code : ''" size="md" @close="$emit('close')">
     <template #header-meta>
       <p class="m-0 font-label text-fontsize-14 leading-lineheight-20 text-text-subtle">
-        Files {{ senderName }}'s email as Step {{ stepNumber }} of the RFI's Q&A, linked to the message. Nothing is sent.
+        Files {{ senderName }}'s {{ sourceLabel }} as Step {{ stepNumber }} of the RFI's Q&A, linked to the message. Nothing is sent.
       </p>
     </template>
 
@@ -28,7 +28,7 @@
       </div>
 
       <div v-if="files.length" class="flex flex-col gap-space-8">
-        <span class="text-fontsize-14 font-bold leading-lineheight-20 text-text-default">Files from the email</span>
+        <span class="text-fontsize-14 font-bold leading-lineheight-20 text-text-default">Files from the {{ sourceLabel === 'email' ? 'email' : 'message' }}</span>
         <Checkbox v-for="f in files" :key="f.id" :value="!!picked[f.id]" :label="`${f.name} · ${f.sizeMb} MB`" size="small" @input="$set(picked, f.id, $event)" />
       </div>
     </div>
@@ -60,11 +60,16 @@ export default {
     /** Who has the ball (the current step's party): their email is a Response, anyone else's a Comment */
     ballInCourtId: { type: String, default: null },
     busy: { type: Boolean, default: false },
+    /** What the message is, for the copy: `email` or `chat` (2026-12-18, docs/chat/spec.md §7). */
+    source: { type: String, default: 'email' },
   },
   data() {
     return { kind: 'comment', text: '', removed: [], picked: {} };
   },
   computed: {
+    sourceLabel() {
+      return this.source === 'chat' ? 'chat message' : 'email';
+    },
     senderName() {
       return this.message ? this.message.sender.name : '';
     },

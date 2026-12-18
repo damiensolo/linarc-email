@@ -39,9 +39,13 @@ const empty = () => ({
   ntfHistory: {}, // item → history rows appended (acknowledged, snoozed, assigned, reminders, cover, overrides)
   ntfCover: {}, // the active cover { forId, byId, from, to, startedAt } (empty when none)
   ntfPrefs: {}, // personId → { preset, matrix, quiet }
-  // Chat (src/modules/chat/data/, D-92)
+  // Chat (src/modules/chat/data/, docs/chat/spec.md)
   chatMessages: {}, // conversationId → messages sent in the demo
   chatRead: {}, // conversation|person → when they last opened it
+  chatPatches: {}, // messageId → fields changed (edited text, deleted, reactions, pinned, promoted, state)
+  chatConvs: [], // conversations started in the demo (a channel, a direct message, a record's first message)
+  chatConvPatches: {}, // conversationId → fields changed (title, memberIds, mutedBy)
+  chatDrafts: {}, // conversation|person → the unsent text
 });
 
 function read() {

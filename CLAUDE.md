@@ -66,7 +66,7 @@ A module is built as a set of screens that behave as one product area.
 |---|---|
 | `--text-*` (e.g. `--text-default`, `--text-inactive`) | `text-text-default`, `text-text-inactive` |
 | `--surface-*` (e.g. `--surface-container`, `--surface-primary-default`) | `bg-surface-container`, `bg-surface-primary` (`-hover`, `-active`, `-disabled`) |
-| `--border-*` | `border-border-default`, `border-border-subtle` |
+| `--border-*` | `border-border-subtle` (hairlines, containers), `border-border-input` (field outlines; focus `border-border-info`). `border-border-default` is near black (`#18181b`): not for a field or a container (F-065) |
 | `--icon-primary-default`, `--icon-inactive` | `border-icon-primary`, `bg-icon-primary`, `text-icon-inactive` |
 | `--space-N` | `p-space-N`, `gap-space-N`, `m-space-N`, `w-space-N`, `h-space-N` (0,2,4,8,10,12,16,18,20,24,28,32,36,40,44,48,56,64,72,80,84,88,124) |
 | `--radius-N` | `rounded-radius-N` (0,2,4,6,12,20,32,round) |

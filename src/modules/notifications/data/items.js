@@ -24,7 +24,7 @@ const addHours = (iso, h) => {
 const daysBetween = (a, b) => Math.round((new Date(dayOf(b)) - new Date(dayOf(a))) / 86400000);
 
 /** The sandbox role whose viewer is this person (null for people with no role, e.g. Carlos). */
-export const roleOfPerson = (personId) => ROLES.find((r) => r.personId === personId) || null;
+export const roleOfPerson = (personId) => ROLES.find((r) => r.personId === personId && !r.field) || null;
 
 /** Active cover (spec §9): `{ forId, byId, from, to }` while TODAY is inside its dates. */
 export function activeCover() {
@@ -270,7 +270,7 @@ function updateItems() {
     recordLabel: recordLabel(u.recordId),
     createdAt: u.at,
     lastEventAt: u.at,
-    watcherIds: ROLES.filter((r) => r.internal).map((r) => r.personId),
+    watcherIds: ROLES.filter((r) => r.internal && !r.field).map((r) => r.personId),
     action: { label: EVENT_RULES.drawing_revision_published.action, screen: 'sheet', id: u.recordId },
     history: [{ id: `${u.key}-h`, at: u.at, event: 'ITEM_CREATED', actorId: null, detail: u.title }],
   }));
@@ -454,7 +454,7 @@ export function countsFor(role, keep = () => true) {
  */
 export function teamItems(role) {
   if (!role.internal) return [];
-  const people = [...new Set([...ROLES.filter((r) => r.internal).map((r) => r.personId), FALLBACK.ownerId])];
+  const people = [...new Set([...ROLES.filter((r) => r.internal && !r.field).map((r) => r.personId), FALLBACK.ownerId])];
   return people
     .filter((id) => id !== role.personId)
     .map((personId) => {

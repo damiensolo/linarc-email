@@ -69,6 +69,9 @@ export const ROLES = Object.freeze([
   { id: 'gc_pm', label: 'GC project manager', personId: 'usr-sarah', internal: true, canSeeCost: true },
   { id: 'gc_pe', label: 'GC project engineer', personId: 'usr-alex', internal: true, canSeeCost: false },
   { id: 'guest_sub', label: 'Subcontractor (guest)', personId: 'usr-dave', internal: false, canSeeCost: false },
+  // The field view (docs/chat/00-plan.md §3): added for Chat, where a superintendent on a phone is the case to design for.
+  // `field` keeps him out of the Notifications watcher and team lists, which were built for the two office roles.
+  { id: 'gc_super', label: 'General superintendent', personId: 'usr-carlos', internal: true, canSeeCost: false, field: true },
 ]);
 
 export const roleById = (id) => ROLES.find((r) => r.id === id) || ROLES[0];

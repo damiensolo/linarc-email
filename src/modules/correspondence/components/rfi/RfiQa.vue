@@ -18,6 +18,7 @@
           <FileTiles v-if="s.files.length" :files="s.files" :label="`Step ${s.n} files`" @open="(f, all, i) => $emit('open-files', f, all, i)" @download="$emit('download-file', $event)" />
           <div class="flex flex-wrap items-center gap-x-space-8 gap-y-space-4">
             <Button v-if="s.fromEmail" label="From email · View message" variant="text" color-scheme="primary" size="small" @onClick="$emit('open-message', s.fromEmail)" />
+            <Button v-if="s.fromChat" label="From chat · View message" variant="text" color-scheme="primary" size="small" @onClick="$emit('open-chat', s.fromChat)" />
             <Button v-if="canEmail" label="Email this" variant="text" color-scheme="secondary" size="small" @onClick="$emit('email-step', s)" />
           </div>
         </div>
@@ -85,6 +86,8 @@ export default {
           body: s.body == null ? this.record.question : s.body,
           files: [...(s.attachmentIds || []).map(getFile).filter(Boolean), ...(s.attachments || [])].map(fileView),
           fromEmail: s.source === 'email' && s.threadId ? { threadId: s.threadId, messageId: s.messageId } : null,
+          // docs/chat/spec.md §7: a step added from the record's chat links back to the message
+          fromChat: s.source === 'chat' && s.conversationId ? { conversationId: s.conversationId, messageId: s.messageId } : null,
         };
       });
     },

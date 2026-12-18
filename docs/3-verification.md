@@ -24,6 +24,7 @@ Every check that a screen keeps is a script, run from the repo root with the dev
 | `shot-views-pane.mjs` | The Views pane's collapsible sections (D-81): caret hidden at rest, shown on hover and keyboard focus without moving labels, a click closes (summary in the heading), the closed state survives a reload, Enter reopens; light and dark crops | 12 |
 | `smoke-correspondence-data.mjs` | `src/modules/correspondence/data` through Vite SSR: every status renders, roles, session flows (no port or out-dir) | — |
 | `smoke-notifications-data.mjs` | `src/modules/notifications/data` through Vite SSR: items map to the vocabularies, one per obligation, the per-role projection, every action, the simulated events (no port or out-dir) | — |
+| `smoke-chat-data.mjs` | Chat data: the seed is whole, what each role sees, unread and badge, every write, new conversations, offline, Add to Q&A, Create a record | no server |
 | `latency-correspondence-list.mjs` | `?latency=` slow, fail and fail-once on the Email screen (skeleton, "Still loading…", error + Retry); `<port>` only | 6 |
 | `interact-correspondence-list.mjs` | Email screen: segments ↔ grid filter, Link to record end to end, the role switcher, Reset | 11 |
 | `interact-correspondence-reading.mjs` | The Reading view (D-65): Views pane ↔ Filter panel, list order, pane, divider, hash, hidden filter columns after a round trip | 23 |
@@ -42,6 +43,7 @@ Every check that a screen keeps is a script, run from the repo root with the dev
 | `interact-correspondence-dwg.mjs` | Sheet: pin → popover → compose with the markup → send; superseded S-201; guest | 19 |
 | `interact-correspondence-portal.mjs` | Secure link page: files, the quick response (D-73), reply, expired, account holder | 24 |
 | `interact-communication-nav.mjs` | Header icons, panels, *Back to*, menu, badges, All projects, draft, phone menu (D-92) | 29 |
+| `interact-chat.mjs` | Chat: list, filters, search, send, reactions, thread, edit, delete, pin, unread, new message, new channel, mute, Add to Q&A, Create a record, the RFI's chat panel, offline and Retry, closed record, guest, superintendent, phone (D-95 to D-101) | 39 |
 | `interact-notifications-drawer.mjs` | Bell, drawer and banner per role, acknowledge, snooze, a Critical arriving, guest, 390, Reset | 32 |
 | `interact-notifications-list.mjs` | All notifications: scopes, views, Team column, bulk Acknowledge, row card, guest, Reset | 16 |
 | `interact-notifications-prefs.mjs` | Preferences: preset, matrix, locked cells, Save, cover preview and start / end, the override from the full page | 16 |

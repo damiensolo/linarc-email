@@ -82,7 +82,7 @@ On a phone the header icons are rows in the menu, with their counts, which adds 
 - **Notes.** "Collaboration" was described as "Communications & Notes". Proposed: Notes move to Project › Information. *Product to confirm.*
 - **Accent and icon.** Violet is proposed because no menu section uses it; the module icon is a stand-in. The tile says "Comms" because the full word doesn't fit. *Design to confirm.*
 - **Email icon in the design system.** Added in code (P-073), not yet drawn in the Figma header component.
-- **Chat.** Who can start a channel, whether guests take part, files and search. *Needs a spec.*
+- **Chat.** Who can start a channel, whether guests take part, files and search. Planned in [`../chat/00-plan.md`](../chat/00-plan.md) (2026-12-18); its §6 lists these as Q-C1 to Q-C11 with defaults. *Product to confirm.*
 
 ## Where it lives in code
 

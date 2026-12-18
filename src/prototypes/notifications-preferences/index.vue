@@ -189,7 +189,7 @@ export default {
   },
   computed: {
     delegates() {
-      return ROLES.filter((r) => r.internal && r.personId !== this.role.personId).map((r) => ({ value: r.personId, label: `${(getPerson(r.personId) || {}).name} · ${r.label}` }));
+      return ROLES.filter((r) => r.internal && !r.field && r.personId !== this.role.personId).map((r) => ({ value: r.personId, label: `${(getPerson(r.personId) || {}).name} · ${r.label}` }));
     },
     delegateName() {
       return (getPerson(this.delegate) || {}).name || 'Your delegate';

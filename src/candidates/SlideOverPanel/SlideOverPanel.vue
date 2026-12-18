@@ -39,7 +39,12 @@
         <div v-if="$slots['header-meta']" class="shrink-0 border-b border-border-subtle px-space-20 py-space-12">
           <slot name="header-meta" />
         </div>
-        <div class="min-h-0 flex-1 overflow-y-auto p-space-20">
+        <!-- `flush` (2026-12-18): the body is a plain column for content that brings its own scroller and fixed
+             footer, e.g. a chat conversation with its composer (docs/chat/screens.md §4) -->
+        <div v-if="flush" class="flex min-h-0 flex-1 flex-col">
+          <slot />
+        </div>
+        <div v-else class="min-h-0 flex-1 overflow-y-auto p-space-20">
           <slot />
         </div>
         <!-- min-height, not height: a footer that holds a tool row wraps on a phone -->
@@ -71,6 +76,8 @@ export default {
     /** sm 420px · md 560px · lg 720px; full width below 640px. */
     size: { type: String, default: 'md', validator: (v) => ['sm', 'md', 'lg'].includes(v) },
     closeOnBackdrop: { type: Boolean, default: true },
+    /** No body padding or scroller: the content manages its own (a conversation with a fixed composer). */
+    flush: { type: Boolean, default: false },
     /** Offer a full-screen toggle next to Close (the panel takes the whole viewport; emits `expand`). */
     expandable: { type: Boolean, default: false },
   },

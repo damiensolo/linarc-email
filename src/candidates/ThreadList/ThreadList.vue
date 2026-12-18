@@ -9,6 +9,10 @@
        selects the row, so a thread can be read while others are ticked for a bulk action the host offers. The `list`
        layout has a column header as the DataGrid's (D-71): From (124px) · Subject · Time, sticky at the top of the
        scroll, with a select-all Checkbox (indeterminate while some rows are ticked) that emits `check-all(checked)`.
+       `conversation` (2026-12-18, Chat): two lines for a chat list. A `leading` slot (an Avatar, a channel or record
+       icon), the name and time, then the last message with what needs the reader: an unread `count` (a pill), an @
+       mark for a `mention`, a muted icon, and *Draft:* before an unsent text. Unread is bold plus the count, never
+       colour alone; a muted row shows a dot in place of the count.
        Rows are hairline-divided (D-17); the selected row carries surface/datatable/row-active (the grid's active row)
        and aria-selected; hover is surface/datatable/row-hover, as a grid row.
        Keyboard: a listbox; Up / Down move the selection, Home / End jump, Enter opens (`open`). Loading shows Skeleton
@@ -55,7 +59,7 @@
         class="tl-row flex cursor-pointer border-b border-border-subtle px-space-16 font-label"
         :class="[
           item.id === selectedId ? 'bg-surface-datatable-row-active' : isChecked(item.id) ? 'bg-surface-datatable-row-hover' : 'hover:bg-surface-datatable-row-hover',
-          layout === 'list' ? 'tl-row--list h-space-40 items-center gap-space-12' : 'tl-row--preview gap-space-12 py-space-10',
+          layout === 'list' ? 'tl-row--list h-space-40 items-center gap-space-12' : layout === 'conversation' ? 'tl-row--conversation items-center gap-space-12 py-space-10' : 'tl-row--preview gap-space-12 py-space-10',
         ]"
         @click="$emit('select', item.id)"
         @dblclick="$emit('open', item.id)"
@@ -71,6 +75,23 @@
           <slot name="status" :item="item" />
           <Paperclip v-if="item.hasAttachments" :size="14" :stroke-width="2" class="shrink-0 text-icon-inactive" aria-label="Has attachments" />
           <span class="w-space-48 shrink-0 text-right text-fontsize-12 leading-lineheight-16 text-text-subtle">{{ item.time }}</span>
+        </template>
+        <!-- conversation: leading slot, name and time, last message with the unread signals -->
+        <template v-else-if="layout === 'conversation'">
+          <span v-if="$scopedSlots.leading" class="flex shrink-0 items-center"><slot name="leading" :item="item" /></span>
+          <div class="flex min-w-0 flex-1 flex-col gap-space-2">
+            <div class="flex items-baseline gap-space-8">
+              <span class="min-w-0 flex-1 truncate text-fontsize-14 leading-lineheight-20 text-text-default" :class="item.unread ? 'font-bold' : 'font-medium'">{{ item.from }}</span>
+              <span class="shrink-0 text-fontsize-12 leading-lineheight-16 text-text-subtle">{{ item.time }}</span>
+            </div>
+            <div class="flex items-center gap-space-8">
+              <span class="min-w-0 flex-1 truncate text-fontsize-12 leading-lineheight-16" :class="item.unread ? 'font-bold text-text-default' : 'text-text-subtle'"><span v-if="item.draft" class="font-bold text-text-default">Draft: </span>{{ item.subject }}</span>
+              <BellOff v-if="item.muted" :size="14" :stroke-width="2" class="shrink-0 text-icon-inactive" aria-label="Muted" />
+              <AtSign v-if="item.mention" :size="14" :stroke-width="2.5" class="shrink-0 text-icon-primary" aria-label="Mentions you" />
+              <span v-if="item.count && item.muted" class="tl-dot shrink-0 rounded-radius-round bg-icon-inactive" :aria-label="`${item.count} unread`" />
+              <span v-else-if="item.count" class="tl-count flex shrink-0 items-center justify-center rounded-radius-round bg-surface-primary px-space-4 text-fontsize-12 font-bold leading-lineheight-16 tabular-nums text-text-default-invert" :aria-label="`${item.count} unread`">{{ item.count > 99 ? '99+' : item.count }}</span>
+            </div>
+          </div>
         </template>
         <!-- preview: sender and time, subject, snippet with the signal -->
         <div v-else class="flex min-w-0 flex-1 flex-col gap-space-2">
@@ -91,7 +112,7 @@
 </template>
 
 <script>
-import { Paperclip } from '@development/linarc-icons';
+import { AtSign, BellOff, Paperclip } from '@development/linarc-icons';
 import Checkbox from '@/components/Checkbox/Checkbox.vue';
 import Skeleton from '~/candidates/Skeleton/Skeleton.vue';
 
@@ -99,13 +120,13 @@ let seq = 0;
 
 export default {
   name: 'ThreadList',
-  components: { Paperclip, Checkbox, Skeleton },
+  components: { AtSign, BellOff, Paperclip, Checkbox, Skeleton },
   props: {
-    /** [{ id, from, time, subject, snippet, hasAttachments, unread? }] in display order. */
+    /** [{ id, from, time, subject, snippet, hasAttachments, unread? }] in display order; `conversation` rows also read count, mention, muted, draft. */
     items: { type: Array, default: () => [] },
     selectedId: { type: String, default: '' },
-    /** `preview` (three lines) or `list` (one line). */
-    layout: { type: String, default: 'preview', validator: (v) => ['preview', 'list'].includes(v) },
+    /** `preview` (three lines), `list` (one line) or `conversation` (two lines with a leading slot, for chat). */
+    layout: { type: String, default: 'preview', validator: (v) => ['preview', 'list', 'conversation'].includes(v) },
     /** A Checkbox per row; `checkedIds` says which are ticked (D-68). */
     selectable: { type: Boolean, default: false },
     checkedIds: { type: Array, default: () => [] },
@@ -168,3 +189,15 @@ export default {
   },
 };
 </script>
+
+<style scoped>
+/* The unread count is a pill at least as wide as it is tall; the muted dot is a quarter of it. */
+.tl-count {
+  min-width: var(--space-20);
+  height: var(--space-20);
+}
+.tl-dot {
+  width: var(--space-8);
+  height: var(--space-8);
+}
+</style>

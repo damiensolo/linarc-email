@@ -8,7 +8,7 @@
   <SlideOverPanel :open="open" title="Promote to record" :badge="threadId" size="md" @close="$emit('close')">
     <template #header-meta>
       <p class="m-0 font-label text-fontsize-14 leading-lineheight-20 text-text-subtle">
-        {{ typeNote }} The thread stays as the record's email; the message is kept word for word in its history.
+        {{ typeNote }} {{ keptNote }}
       </p>
     </template>
 
@@ -63,6 +63,10 @@ export default {
     /** The viewer may see cost (D-41): the PCO's amount field shows */
     canSeeCost: { type: Boolean, default: false },
     busy: { type: Boolean, default: false },
+    /** The record types offered, by id; all four when empty. Chat offers no RFI (2026-12-18, docs/chat/spec.md §7). */
+    types: { type: Array, default: () => [] },
+    /** Where the message is from, for the copy: `email` or `chat`. */
+    source: { type: String, default: 'email' },
   },
   data() {
     return { AI_NOTE, values: {}, questionVisited: false, questionEdited: false };
@@ -80,7 +84,7 @@ export default {
     },
     /** The target (D-77, D-80): 'rfi' | 'field-issue' | 'change-order' | 'daily-log' */
     type() {
-      return this.values.type || 'rfi';
+      return this.values.type || this.typeOptions[0].value;
     },
     typeOptions() {
       return [
@@ -88,7 +92,10 @@ export default {
         { value: 'field-issue', label: 'Field issue' },
         { value: 'change-order', label: 'Potential change order' },
         { value: 'daily-log', label: 'Daily log entry' },
-      ];
+      ].filter((o) => !this.types.length || this.types.includes(o.value));
+    },
+    keptNote() {
+      return this.source === 'chat' ? 'The message stays in the conversation, with a link to the record.' : "The thread stays as the record's email; the message is kept word for word in its history.";
     },
     typeNote() {
       return {
@@ -162,12 +169,12 @@ export default {
       const p = this.prefill;
       // Without a pre-fill the draft is the message itself: the subject (its project prefix dropped) and the body
       const values = {
-        type: 'rfi',
+        type: this.typeOptions[0].value,
         title: p.title || this.subject.replace(/^\[[^\]]+\]\s*/, '').replace(/^[A-Z]+-\d+\s*—\s*/, ''),
         question: p.question || (this.message && this.message.body) || '',
         amount: p.amount != null ? String(p.amount) : '',
         assignedTo: p.assignedToId || null,
-        dueOn: this.dueFor('rfi'),
+        dueOn: this.dueFor(this.typeOptions[0].value),
       };
       (p.include || []).forEach((i) => {
         values[`inc:${i.id}`] = !!i.checked;

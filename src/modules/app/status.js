@@ -229,6 +229,36 @@ export const CHANNEL = def([
 ]);
 
 /** Look up one value safely; an unmapped key is visible during verification instead of silently blank. */
+// ---- Chat (docs/chat/status-model.md). A record's status in a conversation is the record's own, above.
+
+/** A message on its way. `sent` has no label: the message being there is the signal. */
+export const CHAT_DELIVERY = def([
+  ['sending', 'Sending…', 'neutral', 'Signal: word under the message'],
+  ['failed', 'Not sent', 'error', 'Signal: word plus Retry; the only red in Chat with a failed upload'],
+]);
+
+/** What happened to a message after it was sent. */
+export const CHAT_CHANGE = def([
+  ['edited', 'Edited', 'neutral', 'Signal: word under the message'],
+  ['deleted', 'Message deleted', 'neutral', 'Signal: replaces the content'],
+]);
+
+/** A message that became part of a record; the label is followed by the record's number. */
+export const CHAT_PROMOTED = def([
+  ['qa', 'Added to the Q&A of', 'neutral', 'Signal: word with a link to the record'],
+  ['record', 'Created', 'neutral', 'Signal: word with a link to the record'],
+]);
+
+/** Who a member is to the company. Internal has no label. */
+export const CHAT_MEMBER = def([
+  ['external', 'External', 'neutral', 'Signal: word after the company name'],
+]);
+
+/** A channel anyone on the internal team can open has no label. */
+export const CHAT_ACCESS = def([
+  ['private', 'Private', 'neutral', 'Signal: word with a lock icon'],
+]);
+
 export function statusOf(dimension, key) {
   return dimension[key] || Object.freeze({ key, label: `Unmapped: ${key}`, tone: 'error' });
 }
