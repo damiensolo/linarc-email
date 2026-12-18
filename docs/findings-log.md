@@ -564,3 +564,9 @@ Case study: Y: test a shared list as the person with the least access, not the m
 What happened: the RFI page and the email thread were listed on no rail, so the shell fell back to the first tool. While that was Communication the thread looked right by luck and the RFI page highlighted Communication; with Communication gone, RFIs highlighted Drawings.
 What changed: both are listed (`screens` in `nav.js`). A detail screen always goes in its list item's `screens`.
 Also: `history.replaceState(null, …)` in App.vue and the Email screen wiped the history entry's state, which now carries the way back (D-92); both keep `window.history.state`. And the module tile is 82px wide: *Communication* is cut off, so the tile says *Comms* (the menu and labels use the full word).
+
+## F-060 · 2026-12-18 · The Overdue count sat 8px left of the other counts in the Views pane
+
+What happened: the Overdue count is a tinted pill with 8px padding each side, inside a row that already has 12px right padding, so its digit ended 8px left of every plain count, chosen row or not.
+What changed: the pill's padding now extends into the row's right padding, so the digits line up at the right edge in every state. In code, `-mr-space-8` on the error-tone count plus `tabular-nums` on all counts (`src/candidates/ViewsPane/ViewsPane.vue`). In Figma, the Overdue row's right padding is space-4 (12 − 8) in the ViewsPane candidate (DS file, bound to `spacing/space-4`) and in the hand-built panes of Email app-map frames 05–09, 11, 12, 24, 43 and 45.
+Rule: a tinted count's padding goes into the row's padding, never on top of it, so plain and tinted counts share one right edge.

@@ -43,7 +43,7 @@
               <span class="min-w-0 flex-1 truncate" :class="it.muted && it.id !== s.value ? 'text-text-subtle' : ''">{{ it.label }}</span>
               <span
                 v-if="it.count != null"
-                class="shrink-0 text-fontsize-12 leading-lineheight-16"
+                class="shrink-0 text-right text-fontsize-12 leading-lineheight-16 tabular-nums"
                 :class="countClass(it, it.id === s.value)"
               >{{ it.count }}</span>
             </button>
@@ -118,9 +118,11 @@ export default {
       const value = on ? [...current.filter((v) => v !== id), id] : current.filter((v) => v !== id);
       this.$emit('change', { id: section.id, value });
     },
-    /** The count is muted text; an `error` tone with a count (Overdue) gets the error tint, as status.js reads it. */
+    /** The count is muted text; an `error` tone with a count (Overdue) gets the error tint, as status.js reads it.
+     *  The tint's padding hangs into the row's right padding (-mr-space-8), so its digit lines up with every other
+     *  count, chosen row or not (2026-12-18). */
     countClass(it, selected) {
-      if (it.tone === 'error' && it.count > 0) return 'rounded-radius-round bg-surface-error-subtle px-space-8 font-bold text-text-error';
+      if (it.tone === 'error' && it.count > 0) return '-mr-space-8 rounded-radius-round bg-surface-error-subtle px-space-8 font-bold text-text-error';
       return selected ? 'font-bold text-text-primary-default' : 'text-text-subtle';
     },
   },
