@@ -9,7 +9,6 @@ import {
   Calendar,
   CalendarClock,
   CalendarDays,
-  DollarSign,
   FileCheck,
   FileClock,
   FileQuestion,
@@ -33,7 +32,11 @@ import {
   ScrollText,
   ShieldCheck,
   UserCog,
- Bell } from '@development/linarc-icons';
+  Bell,
+  BanknoteArrowDown,
+  Calculator,
+  FileText,
+} from '@development/linarc-icons';
 import CommunicationModuleIcon from './CommunicationModuleIcon';
 
 /** Top-nav module tile. `icon` is a module icon from @development/linarc-icons (ProjectModuleIcon, FinanceModuleIcon,
@@ -96,8 +99,8 @@ export const RAILS = {
 /** Module mega menu, opened from the top-nav module tile (Figma Mega Menu 40023243:158917 = StaticMegaMenu). Every area
  *  of the app, as drawn in Size=lg: four authored columns that StaticMegaMenu reflows to 2 (520–920px) and 1 (<520px).
  *  Each section's icon tile and stroke are its Figma accent (miscellaneous/fills/* + icon/accent/*); icons are the
- *  lucide glyphs the Figma "Main Menu / …" components draw. Copy is as in Figma, slips included (flagged in
- *  docs/findings-log.md F-002): "OwnerContract", and Config repeating Closeout's tagline and icon.
+ *  lucide glyphs the Figma "Main Menu / …" components draw. Sections follow the product's menu as revised on 2026-12-17
+ *  (D-93); descriptions are shortened to fit one line in the wider columns (D-94, docs/navigation/main-menu.md).
  *  `bookmarked` is the starting state; the demo session keeps the user's changes (session.js setBookmark). */
 const section = (id, sectionTitle, tile, stroke, items) => ({
   id,
@@ -119,37 +122,39 @@ export const MEGA_MENU = [
     id: 'col-1',
     groups: [
       section('portfolio', 'Portfolio', 'grey1-default', null, [
-        ['project-portfolio', 'Project Portfolio', 'All Projects & Resource Performance', Folders,
+        ['project-portfolio', 'Project Portfolio', 'All Projects & Performance', Folders,
           { iconColor: 'var(--border-accent-grey)', bookmarked: true }],
-        ['admin', 'Admin', 'Settings & User Management', UserCog, { iconColor: 'var(--border-default)' }],
+        ['admin', 'Admin', 'Settings & Users', UserCog, { iconColor: 'var(--border-default)' }],
       ]),
-      // D-92: covers every project, so it sits with Portfolio; each row opens its section (`screen`, router.js).
-      section('communication', 'Communication', 'violet', 'icon-accent-violet', [
-        ['email', 'Email', 'Project email', Mail, { screen: 'email' }],
-        ['chat', 'Chat', 'Messages & channels', MessageCircle, { screen: 'chat' }],
-        ['notifications', 'Notifications', 'What needs your action', Bell, { screen: 'notifications' }],
-      ]),
+      // D-93: Config left the menu; Coordination's issues live under Quality & Safety.
       section('project', 'Project', 'orange', 'icon-accent-orange', [
-        ['information', 'Information', 'Project Information & Activity', Info],
-        ['directory', 'Directory', 'Details Directory & Templates', Bolt],
-        ['closeout', 'Closeout', 'Field, Financial & Document Closeout', FolderCheck],
-        ['config', 'Config', 'Field, Financial & Document Closeout', FolderCheck],
+        ['information', 'Information', 'Project Details & Activity', Info],
+        ['directory', 'Directory', 'People, Companies & Templates', Bolt],
+        ['closeout', 'Closeout', 'Field, Finance & Docs Closeout', FolderCheck],
+      ]),
+      section('scheduler', 'Scheduler', 'indigo', 'icon-accent-indigo', [
+        ['schedule', 'Schedule', 'Tasks, Dates & Dependencies', Calendar],
+        ['schedule-analytics', 'Schedule Analytics', 'Progress, Delays & Forecasts', Network],
       ]),
     ],
   },
   {
     id: 'col-2',
     groups: [
-      section('documentation', 'Documentation', 'blue', 'icon-accent-blue', [
-        ['plan-sheets', 'Plan Sheets', 'Drawings, Markups & Version Control', PencilRuler],
-        ['rfi', 'RFI', 'RFI, Workflows & Responses', FileSearchBottomRight],
-        ['submittals', 'Submittals', 'Spec-Driven Submittals & Approvals', FileCheck],
-        ['specbook', 'Specbook', 'Specifications with Tags & Annotations', BookOpenText],
-        ['cloud-drive', 'Cloud Drive', 'Central Document Repository', FolderOpen],
+      // D-92/D-93: each row opens its section (`screen`, router.js). Communication heads column 2, above the documents its
+      // emails are about, and Scheduler sits under Project: Financials (9 rows) sets the menu's height, and this order
+      // leaves the least space under the other columns.
+      section('communication', 'Communication', 'violet', 'icon-accent-violet', [
+        ['email', 'Email', 'Project Email', Mail, { screen: 'email' }],
+        ['chat', 'Chat', 'Messages & Channels', MessageCircle, { screen: 'chat' }],
+        ['notifications', 'Notifications', 'What Needs Your Action', Bell, { screen: 'notifications' }],
       ]),
-      section('scheduler', 'Scheduler', 'indigo', 'icon-accent-indigo', [
-        ['wbs', 'WBS', 'Work Breakdown Structure', Network],
-        ['schedule', 'Schedule', 'Schedule Tasks With Dates & Dependencies', Calendar],
+      section('documentation', 'Documentation', 'blue', 'icon-accent-blue', [
+        ['plan-sheets', 'Plan Sheets', 'Drawings, Markups & Versions', PencilRuler],
+        ['cloud-drive', 'Cloud Drive', 'Central Document Storage', FolderOpen],
+        ['rfi', 'RFI', 'Questions & Responses', FileSearchBottomRight],
+        ['submittals', 'Submittals', 'Spec Submittals & Approvals', FileCheck],
+        ['specbook', 'Specbook', 'Tagged & Annotated Specs', BookOpenText],
       ]),
     ],
   },
@@ -157,14 +162,15 @@ export const MEGA_MENU = [
     id: 'col-3',
     groups: [
       section('financials', 'Financials & Controls', 'green', 'icon-accent-green', [
-        ['owner-contract', 'OwnerContract', 'Owner’s Contract Value & Terms', ScrollText],
-        ['subs-contract', 'Sub’s Contract', 'Subcontractor’s commitment and releases', ScrollText],
-        ['owner-billing', 'Owner Billing', 'Owner pay apps & Invoices', Receipt],
-        ['subs-billing', 'Sub’s Billing', 'Subcontractor’s pay apps & Invoices', Receipt],
-        ['pay-apps', 'Pay Apps', 'Pay Applications & Invoices', FileClock],
-        ['change-order', 'Change Order', 'Scope & Contract Changes', FileClock],
-        ['costs', 'Costs', 'Actual & Job Cost', DollarSign],
-        ['time-and-material', 'T & M', 'Time & Material Tracker', CalendarClock],
+        ['owner-contract', 'Owner Contract', 'Contract, Budget & SOV', ScrollText],
+        ['commitments', 'Commitments', 'Subcontracts, Scope & SOV', FileText],
+        ['owner-billing', 'Owner Billing', 'Owner Pay Apps & Invoices', Calculator],
+        ['subs-billing', 'Sub’s Billing', 'Sub Pay Apps & Invoices', Receipt],
+        ['change-order', 'Change Order', 'Scope Changes & Approvals', FileClock],
+        ['recurring-cost', 'Recurring Cost', 'Scheduled Recurring Expenses', BanknoteArrowDown],
+        ['cost', 'Cost', 'Actual & Job Cost', BanknoteArrowDown],
+        ['time-and-material', 'T & M', 'Field T&M Tickets & Payment', CalendarClock],
+        ['financial-analytics', 'Analytics', 'Reports & Dashboards', Network],
       ]),
     ],
   },
@@ -172,15 +178,15 @@ export const MEGA_MENU = [
     id: 'col-4',
     groups: [
       section('field', 'Field', 'yellow', 'icon-accent-yellow', [
-        ['jobsite', 'Jobsite', 'Geofenced Site & Location Mapper', MapPinned],
-        ['field-crew', 'Field Crew', 'Crew by Shift & Timecards', HardHat],
-        ['safety', 'Safety', 'Incidents, Toolbox Talks & Safety Events', ShieldCheck],
+        ['jobsite', 'Jobsite', 'Site Map & Geofences', MapPinned],
+        ['field-crew', 'Field Crew', 'Crews, Shifts & Timecards', HardHat],
         ['feeds', 'Feeds', 'Photos, Videos & Updates', MessageSquareMore],
       ]),
-      section('quality', 'Quality', 'red', 'icon-accent-red', [
-        ['punchlist', 'Punchlist', 'Pre-Inspection, Closeout & Owner Walkthroughs', ListX],
-        ['issues', 'Issues', 'Office & Field Issues & Risk', AlertCircle],
+      section('quality', 'Quality & Safety', 'red', 'icon-accent-red', [
+        ['punchlist', 'Punchlist', 'Inspections & Walkthroughs', ListX],
+        ['issues', 'Issues', 'Field & Office Issues, Risk', AlertCircle],
         ['checklists', 'Checklists', 'Field & Office Checklists', ListChecks],
+        ['safety', 'Safety', 'Incidents & Toolbox Talks', ShieldCheck],
       ]),
     ],
   },

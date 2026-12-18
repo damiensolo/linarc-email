@@ -8,7 +8,7 @@ Decision D-92, 2026-12-17. Built in this prototype; Chat is a simple stand-in un
 
 ```
 Header (every page)      project picker … Email · Chat · Notifications | Help · Profile
-Main menu                Portfolio → Communication (Email, Chat, Notifications) → Project → …
+Main menu                Column 1: Portfolio, Project, Scheduler · column 2: Communication (Email, Chat, Notifications), Documentation · Financials & Controls · Field, Quality & Safety (D-93); wider with one-line descriptions (D-94, main-menu.md)
 Communication (module)   project picker = filter: current project | All projects
 ├─ Email                 list, reading pane, thread
 ├─ Chat                  direct messages · project channels · record conversations

@@ -58,6 +58,7 @@
       :position-active="menuOpen"
       :target-offset-y="MENU_OFFSET"
       :shift-padding="0"
+      :max-column-width="280"
       :active-module-id="activeMenuItem"
       aria-label="Modules"
       @item-click="onMenuItem"
