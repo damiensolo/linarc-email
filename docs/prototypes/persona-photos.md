@@ -6,7 +6,7 @@ Use them in internal prototypes and design reviews only, not in marketing or any
 
 | Persona | Role | Photo |
 |---|---|---|
-| Alex Morgan | Senior Project Engineer · GC | [pexels.com/photo/6615227](https://www.pexels.com/photo/6615227/) |
+| Alex Morgan | Senior Project Engineer · GC | [pexels.com/photo/6474475](https://www.pexels.com/photo/6474475/) (replaced 6615227 on 2026-12-18: the user wanted an on-site engineer) |
 | Sarah Jenkins | Project Manager · GC | [pexels.com/photo/8961010](https://www.pexels.com/photo/8961010/) |
 | Carlos Reyes | General Superintendent · GC | [pexels.com/photo/37556454](https://www.pexels.com/photo/37556454/) |
 | Dave Miller | HVAC Project Manager · Subcontractor | [pexels.com/photo/7788241](https://www.pexels.com/photo/7788241/) |

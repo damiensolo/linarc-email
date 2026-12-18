@@ -54,7 +54,12 @@
         <!-- 2. The conversation -->
         <section v-if="current" class="flex min-h-0 min-w-0 flex-1 flex-col font-label" :class="panel ? 'hidden md:flex' : 'flex'" :aria-label="current.title">
           <header class="flex shrink-0 flex-wrap items-center gap-x-space-12 gap-y-space-4 border-b border-border-subtle px-space-16 py-space-10 md:px-space-20">
-            <HeaderToolIcon type="back" class="md:hidden" aria-label="All conversations" @click="open('')" />
+            <!-- One back button (D-102): to the record this conversation was opened from, at every width; otherwise
+                 up to the list, which only a phone needs -->
+            <Tooltip v-if="origin" :label="origin.label" placement="bottom">
+              <HeaderToolIcon type="back" :aria-label="origin.label" @click="origin.go()" />
+            </Tooltip>
+            <HeaderToolIcon v-else type="back" class="md:hidden" aria-label="All conversations" @click="open('')" />
             <ConversationAvatar :avatar="avatar" class="hidden sm:flex" />
             <span class="flex min-w-0 flex-1 flex-col">
               <h2 class="m-0 flex min-w-0 items-center gap-space-8 text-fontsize-16 font-bold leading-lineheight-24 text-text-default">
@@ -145,7 +150,8 @@ import Menu from '~/candidates/Menu/Menu.vue';
 import RecipientField from '~/candidates/RecipientField/RecipientField.vue';
 import ThreadList from '~/candidates/ThreadList/ThreadList.vue';
 import AppShell from '~/modules/app/AppShell.vue';
-import { currentRoute, go } from '~/modules/app/router';
+import { currentRoute, go, originBack } from '~/modules/app/router';
+import Tooltip from '@/componentsV2/Tooltip/index.vue';
 import { inScope, projectLabel } from '~/modules/app/scope';
 import { mockRequest } from '~/modules/mock/request';
 import ChatConversation from '~/modules/chat/components/ChatConversation.vue';
@@ -177,11 +183,13 @@ export default {
       };
     },
   },
-  components: { AppShell, Button, StatusChip, HeaderToolIcon, InputV2, ModalV2, Popover, SegmentedControl, SelectV2, LoadRegion, Menu, RecipientField, ThreadList, ChatConversation, ChatDetails, ConversationAvatar, NewChannelModal, AddToQaPanel, PromotePanel, MoreHorizontal, Paperclip, Search, Users, X },
+  components: { AppShell, Tooltip, Button, StatusChip, HeaderToolIcon, InputV2, ModalV2, Popover, SegmentedControl, SelectV2, LoadRegion, Menu, RecipientField, ThreadList, ChatConversation, ChatDetails, ConversationAvatar, NewChannelModal, AddToQaPanel, PromotePanel, MoreHorizontal, Paperclip, Search, Users, X },
   data() {
     return {
       role: currentRole(),
       route: this.readRoute(),
+      // Opened from a record (D-102): the conversation's back button returns there
+      origin: originBack((id) => (getRecord(id) || {}).code || id),
       load: createLoad({ label: 'conversations' }),
       opening: createLoad({ label: 'messages' }),
       loaded: false,

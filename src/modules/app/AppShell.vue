@@ -102,16 +102,10 @@
       >
         <template #header>
           <!-- Default: Title Bar / Page (title only). Detail and create screens pass their own (Title Bar / Workflow). -->
-          <!-- Entered Communication from a record: the labelled way back to it comes first (D-92). -->
-          <span class="flex min-w-0 items-center gap-space-12">
-            <Button v-if="origin" :label="originLabel" color-scheme="secondary" variant="text" size="small" class="shrink-0" @onClick="goBack">
-              <template #leftIcon><ArrowLeft :size="16" :stroke-width="1.75" /></template>
-            </Button>
-            <span v-if="origin" class="h-space-20 w-px shrink-0 bg-border-subtle" aria-hidden="true" />
-            <slot name="header">
-              <span class="font-label font-bold text-fontsize-16 leading-lineheight-24 text-text-default">{{ title }}</span>
-            </slot>
-          </span>
+          <!-- The way back to a record is the opened screen's own back button (D-102), not a link here. -->
+          <slot name="header">
+            <span class="font-label font-bold text-fontsize-16 leading-lineheight-24 text-text-default">{{ title }}</span>
+          </slot>
         </template>
         <template #header-actions>
           <slot name="header-actions" />
@@ -174,15 +168,15 @@ import SideNavV2 from '@/componentsV2/SideNavV2/SideNavV2.vue';
 import AppLayout from '@/componentsV2/AppLayout/AppLayout.vue';
 import Button from '@/components/Button/Button.vue';
 import Popover from '@/componentsV2/Popover/Popover.vue';
-import { ArrowLeft, Bell, Bookmark, Mail, MessageCircle } from '@development/linarc-icons';
+import { Bell, Bookmark, Mail, MessageCircle } from '@development/linarc-icons';
 import { MODULES, TOOLS, RAILS, MEGA_MENU, QUICK_CREATE, PROJECTS, CURRENT_PROJECT, PLACES, USER } from './nav';
-import { go, href, isBuilt, currentOrigin, setRecordInView } from './router';
+import { go, href, isBuilt, setRecordInView } from './router';
 import { ALL_PROJECTS, projectScope, setProjectScope, revealProject } from './scope';
 import { unreadEmailCount, emailSections, chatSections } from './communication';
 import CommunicationPanel from './CommunicationPanel.vue';
 import { accountWithSettings, overflowWithSettings, onAccountClick } from '~/modules/sandbox';
 import { session, setBookmark } from '~/modules/session';
-import { currentRole, getPerson, getRecord, getThread, recordLabel } from '~/modules/correspondence/data';
+import { currentRole, getPerson, getRecord, getThread } from '~/modules/correspondence/data';
 import ComposePanel from '~/modules/correspondence/components/ComposePanel.vue';
 import { chatBadgeFor, getConversation } from '~/modules/chat/data';
 import { countsFor } from '~/modules/notifications/data';
@@ -199,12 +193,10 @@ const SHOW = { bookmarks: false, create: false };
 /** The Help menu. Its destinations are outside this prototype. */
 const HELP = ['Help center', "What's new", 'Contact support'];
 
-/** Communication screens whose title bar offers the way back to the record (preferences keep their own back button). */
-const WITH_ORIGIN = ['email', 'thread', 'chat', 'notifications'];
 
 export default {
   name: 'AppShell',
-  components: { Button, Popover, ArrowLeft, CommunicationPanel, ComposePanel, TopNavBar, StaticMegaMenu, DynamicMegaMenu, SideNavV2, AppLayout, NotificationsDrawer, NotificationsBanner },
+  components: { Button, Popover, CommunicationPanel, ComposePanel, TopNavBar, StaticMegaMenu, DynamicMegaMenu, SideNavV2, AppLayout, NotificationsDrawer, NotificationsBanner },
   props: {
     /** Screen name from router.js SCREENS; selects the tool and its rail item. */
     screen: { type: String, required: true },
@@ -242,7 +234,6 @@ export default {
       helpAnchor: null,
       composing: false,
       composeNext: false, // Compose was picked in the Email panel: open it once that panel has gone
-      origin: WITH_ORIGIN.includes(this.screen) ? currentOrigin() : null,
       ui,
     };
   },
@@ -285,9 +276,6 @@ export default {
     },
     railLabel() {
       return this.inCommunication ? 'Communication' : this.currentTool.label;
-    },
-    originLabel() {
-      return `Back to ${recordLabel(this.origin.recordId)}`;
     },
     /** What Compose pins: the record on screen, unless it is closed (a closed record can't send email, D-85). */
     composeRecordId() {
@@ -400,9 +388,6 @@ export default {
     onSent(thread) {
       this.composing = false;
       go('thread', thread.id);
-    },
-    goBack() {
-      go(this.origin.screen, this.origin.id);
     },
     /** The picker filters Communication; on a record screen there is no second project to switch to in this prototype. */
     onProject(payload) {

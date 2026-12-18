@@ -40,16 +40,23 @@ export function setRecordInView(id) {
 }
 
 /**
- * Where a person was before they entered Communication: { screen, id }, or null. It rides on the history entry, so
- * Back, Forward and a reload keep it, and it is carried along while they move inside the module.
+ * The record a Communication screen was opened from: { screen, id, recordId }, or null. It rides on the history entry,
+ * so Back, Forward and a reload keep it. Since D-102 it belongs to the screen opened from the record only: moving on
+ * inside Communication drops it, and that screen's back button goes up as usual.
  */
 export const currentOrigin = () => (window.history.state && window.history.state.from) || null;
 
 function originFor(screen) {
   if (!COMMUNICATION.includes(screen)) return null;
   const here = currentRoute();
-  if (COMMUNICATION.includes(here.screen)) return currentOrigin();
+  if (COMMUNICATION.includes(here.screen)) return null;
   return recordInView ? { screen: here.screen, id: here.id || recordInView, recordId: recordInView } : null;
+}
+
+/** The back button of a Communication screen opened from a record (D-102): its label and where it goes, or null. */
+export function originBack(codeOf) {
+  const o = currentOrigin();
+  return o ? { label: `Back to ${codeOf(o.recordId)}`, go: () => go(o.screen, o.id) } : null;
 }
 
 const SLUG_TO_SCREEN = Object.fromEntries(Object.entries(SCREENS).map(([screen, slug]) => [slug, screen]));

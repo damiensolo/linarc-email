@@ -13,8 +13,10 @@
   <AppShell screen="thread" header-size="comfortable" title="Email thread" :right-panel="isWide" :scrollable-content="true">
     <template #header>
       <span class="flex min-w-0 items-center gap-space-8">
-        <!-- Opened from a record, the shell shows "Back to RFI-142" here instead (D-92) -->
-        <HeaderToolIcon v-if="!fromRecord" type="back" aria-label="Back to Email" @click="back" />
+        <!-- One back button (D-102): to the record this thread was opened from, else up to Email -->
+        <Tooltip :label="backLabel" placement="bottom">
+          <HeaderToolIcon type="back" :aria-label="backLabel" @click="back" />
+        </Tooltip>
         <span v-if="load.hasData && thread" class="truncate font-label text-fontsize-16 font-bold leading-lineheight-24 text-text-default">{{ thread.subject }}</span>
         <Skeleton v-else size="md" class="w-space-124 shrink-0" :class="{ invisible: !load.indicator }" />
         <Chip v-if="thread" :label="thread.id" size="small" fill-style="solid" type="default" :removable="false" class="shrink-0" />
@@ -142,6 +144,7 @@
 import Button from '@/components/Button/Button.vue';
 import Chip from '@/components/Chip/Chip.vue';
 import StatusChip from '@/components/StatusChip/StatusChip.vue';
+import Tooltip from '@/componentsV2/Tooltip/index.vue';
 import HeaderToolIcon from '@/componentsV2/HeaderToolIcon/HeaderToolIcon.vue';
 import SelectV2 from '@/componentsV2/SelectV2/SelectV2.vue';
 import TabNavigation from '@/componentsV2/TabNavigation/TabNavigation.vue';
@@ -154,7 +157,7 @@ import InlineNotice from '~/candidates/InlineNotice/InlineNotice.vue';
 import { createLoad } from '~/candidates/LoadRegion/createLoad';
 import { mockRequest } from '~/modules/mock/request';
 import AppShell from '~/modules/app/AppShell.vue';
-import { currentRoute, currentOrigin, go, isBuilt } from '~/modules/app/router';
+import { currentRoute, originBack, go, isBuilt } from '~/modules/app/router';
 import { TRIAGE, VISIBILITY, CORRESPONDENCE_TYPE, toneToChipStatus } from '~/modules/app/status';
 import {
   ROLES, THREADS, currentRole, setRole, getThread, getThreads, getDeletedThreads, inboundSandbox, viewFor, getPerson, getGuests, getPeople, getRecord,
@@ -281,7 +284,7 @@ export default {
     inbound: inboundSandbox,
     events: eventsSandbox,
   },
-  components: { AppShell, Button, Chip, StatusChip, HeaderToolIcon, SelectV2, TabNavigation, LoadRegion, Skeleton, AiSummary, ThreadStream, FileViewer, InlineNotice, Composer, PromotePanel, FixContactModal, ReminderModal, FollowUpModal, LinkRecordModal, LinkedItems, DeliveryList },
+  components: { AppShell, Tooltip, Button, Chip, StatusChip, HeaderToolIcon, SelectV2, TabNavigation, LoadRegion, Skeleton, AiSummary, ThreadStream, FileViewer, InlineNotice, Composer, PromotePanel, FixContactModal, ReminderModal, FollowUpModal, LinkRecordModal, LinkedItems, DeliveryList },
   // D-88: the Phase 1 variant's composer picks from Linarc Drive only (MessageTools injects it)
   provide() {
     return { emailPhase1: this.resendOnly };
@@ -291,7 +294,7 @@ export default {
     const asked = currentRoute().id;
     return {
       role: currentRole(),
-      fromRecord: !!currentOrigin(),
+      origin: originBack((id) => (getRecord(id) || {}).code || id),
       id: asked && getThread(asked) ? asked : THREADS[0].id,
       thread: null,
       isWide: window.innerWidth >= 1024,
@@ -312,6 +315,9 @@ export default {
     };
   },
   computed: {
+    backLabel() {
+      return this.origin ? this.origin.label : 'Back to Email';
+    },
     /** D-85: every linked record closed → no reply box, one line instead. */
     closedRecord() { return closedRecordOf(this.thread); },
     closedReply() { return this.closedRecord ? closedReplyText(this.closedRecord) : ''; },
@@ -492,7 +498,8 @@ export default {
       else this.notice = { text: `${recordId} opens in its own tool; that screen is not in this prototype.` }; // every kind has one since D-74
     },
     back() {
-      go('email');
+      if (this.origin) this.origin.go();
+      else go('email');
     },
   },
 };

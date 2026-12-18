@@ -79,15 +79,23 @@ try {
   check(url().includes('correspondence-thread#THR-1039') && (await selected()) === 'Email', `5 the email opens in Communication with Email selected (${(url().split('?')[1])}; ${await selected()})`);
   check(/\(2 unread\)/.test(await label('Email')) && (await label('Notifications')) === bellBefore, `5 reading it lowers Email (${await label('Email')}), not the bell`);
   await shot('nav-thread-from-rfi');
+  // D-102: the screen opened from the record has one back button, and it names the record; no link in the title bar
+  const backTo = () => page.evaluate(() => [...document.querySelectorAll('[aria-label="Back to RFI-142"]')].filter((e) => e.getClientRects().length).length);
+  check((await backTo()) === 1 && !(await page.evaluate(() => [...document.querySelectorAll('button')].some((b) => b.getClientRects().length && b.textContent.trim() === 'Back to RFI-142'))), '6 the thread\'s back button is the way back to RFI-142');
+  check(await page.evaluate(() => !document.querySelector('[aria-label="Back to Email"]')), '6 and it is the only back button');
   await click('Chat', '[role="navigation"]');
-  check((await text()).includes('Back to RFI-142'), '6 the way back stays while moving inside Communication');
-  await click('Back to RFI-142');
-  check(url().includes('correspondence-context-rfi') && url().endsWith('#RFI-142'), '6 Back to RFI-142 returns to it');
+  check((await backTo()) === 0, '6 moving on inside Communication drops it (the Chat list has no back)');
+  await page.goBack();
+  await sleep(900);
+  await page.evaluate(() => document.querySelector('[aria-label="Back to RFI-142"]').click());
+  await sleep(900);
+  check(url().includes('correspondence-context-rfi') && url().endsWith('#RFI-142'), '6 browser Back to the thread, then its back button returns to RFI-142');
   check(await page.evaluate(() => window.__same === 1), '6 no page reload on the way');
 
   await icon('Message');
   await row('Kenji answered by email');
   check(url().includes('chat-home#chat-rfi-142') && (await selected()) === 'Chat', '7 a chat opens its conversation');
+  check(await page.evaluate(() => [...document.querySelectorAll('[aria-label="Back to RFI-142"]')].some((e) => e.getClientRects().length)), '7 and its back button returns to RFI-142');
   check(/\(2 unread\)/.test(await label('Message')), `7 reading it lowers Chat (${await label('Message')})`);
   await page.type('form textarea', 'On it.');
   await page.keyboard.press('Enter');

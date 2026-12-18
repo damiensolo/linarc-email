@@ -332,6 +332,18 @@ export default {
       if (this.active >= this.optionCount) this.active = this.optionCount - 1;
     },
   },
+  mounted() {
+    // The suggestion list matches the field's width, and follows it when the window or layout changes.
+    if (typeof ResizeObserver !== 'undefined' && this.$refs.box) {
+      this.resizeObserver = new ResizeObserver(() => {
+        if (this.$refs.box) this.boxWidth = this.$refs.box.offsetWidth;
+      });
+      this.resizeObserver.observe(this.$refs.box);
+    }
+  },
+  beforeDestroy() {
+    if (this.resizeObserver) this.resizeObserver.disconnect();
+  },
   methods: {
     optionId(i) {
       return `${this.uid}-opt-${i}`;

@@ -22,7 +22,7 @@ Email tabs on RFIs, submittals and change orders stay. They show the same conver
 1. **An icon opens a panel over the page.** It never takes people away from their work. One panel at a time.
 2. **On a record, what is about that record comes first** ("About RFI-142"), then unread, then recent.
 3. **A message opens in Communication; a notification opens the record** where the work gets done.
-4. **There is always a labelled way back.** Coming from a record, the title bar shows "Back to RFI-142", and it stays while moving between Email, Chat and Notifications.
+4. **The back button goes back to where you came from (D-102).** A thread or conversation opened from a record has the standard back button, named for the record ("Back to RFI-142", the record number only); opened from the Email list, the same button goes up to the list. List screens have no back control. Moving on inside Communication is navigating Communication: the way back to the record is then the browser's Back. (Until 2026-12-18 a "Back to RFI-142" link sat in the title bar of every Communication screen; it read as a breadcrumb and gave a thread two back controls.)
 5. **Communication opens on the project in hand.** All projects is one choice away in the project picker. Items from another project say so.
 
 ## What the badges count
