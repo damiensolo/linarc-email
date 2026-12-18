@@ -3,7 +3,8 @@
 // Guests the data layer creates for unknown inbound senders (actions.js) live in the demo session and are merged here.
 import { session } from '~/modules/session';
 
-// Profile photos (AI-generated, fictional people; public/avatars/, same files as the Figma "Persona photos" frame).
+// Profile photos: licensed Pexels stock photos (docs/prototypes/persona-photos.md), cropped; the personas are fictional.
+// public/avatars/, same files as the Figma "Persona photos" frame.
 // People without one show initials in the chart palette (Avatar color="auto", P-052).
 const photo = (slug) => `${import.meta.env.BASE_URL}avatars/${slug}.jpg`;
 

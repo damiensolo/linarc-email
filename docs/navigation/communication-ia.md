@@ -35,6 +35,8 @@ Email tabs on RFIs, submittals and change orders stay. They show the same conver
 
 All three count every project.
 
+The profile avatar shows the person's photo, not the blue icon, so the only colour in the header's right side is the counts. A person without a photo keeps the icon.
+
 **Email notifications are part of Notifications only when someone owes something:** a reply, an overdue answer, a failed delivery, mail with no record. Ordinary new mail stays on the Email icon. Merging everything would bury what is owed under what is merely new.
 
 ## The flow
